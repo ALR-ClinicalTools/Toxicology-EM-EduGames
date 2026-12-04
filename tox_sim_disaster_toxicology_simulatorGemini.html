@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOX-SIM: Disaster Toxicology Triage & Resuscitation Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            pixel: ['"Press Start 2P"', 'monospace'],
+          },
+          colors: {
+            tactical: {
+              bg: '#0b0f17',
+              panel: '#121826',
+              card: '#182133',
+              border: '#2d3b55',
+              cyan: '#38bdf8',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b0f17;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Crisp Pixel Art Rendering */
+    .pixel-canvas {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Tactical Pixel Bevel Border */
+    .pixel-frame {
+      box-shadow:
+        inset 0 0 0 2px #1e293b,
+        0 0 0 2px #334155,
+        0 10px 25px -5px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Hotspot Pulse Animation */
+    @keyframes pixelPing {
+      0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.95; }
+      70% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
+      100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
+    }
+    .hotspot-node {
+      transform: translate(-50%, -50%);
+    }
+    .hotspot-pulse {
+      animation: pixelPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    /* Subtle Scanline Grid */
+    .tactical-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- TOP COMMAND HEADER -->
+  <header class="bg-[#121826] border-b-2 border-[#2d3b55] sticky top-0 z-30 shadow-xl">
+    <div class="max-w-[1640px] mx-auto px-3 sm:px-5 py-2.5 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+      
+      <!-- Brand, Mode Toggle & Scenario Selector -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-sky-500/15 border-2 border-sky-400/50 flex items-center justify-center text-sky-400 shadow-inner">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white">TOX-SIM <span class="font-pixel text-[9px] text-sky-400 px-1.5 py-0.5 rounded bg-sky-500/10 border border-sky-500/30">PIXEL ED.</span></h1>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">Tactical Disaster Toxicology Triage & Resuscitation</p>
+          </div>
+        </div>
+
+        <div class="h-6 w-[1px] bg-slate-700 hidden md:block"></div>
+
+        <!-- Mode Switcher (Training vs Mystery Triage) -->
+        <div class="inline-flex rounded-lg bg-[#0b0f17] p-1 border border-[#2d3b55]" role="group">
+          <button id="mode-training" class="px-2.5 py-1 rounded-md text-xs font-bold bg-sky-500 text-slate-950 transition">
+            Training Mode
+          </button>
+          <button id="mode-mystery" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1">
+            <span>Mystery Triage</span>
+            <span class="text-[10px] px-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">BLIND</span>
+          </button>
+        </div>
+
+        <!-- Case Selector -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="case-selector" aria-label="Pilih Kasus Bencana" class="bg-[#0b0f17] border border-[#2d3b55] text-slate-100 text-xs sm:text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-sky-400 transition cursor-pointer font-semibold">
+            <option value="0">Kasus 1: Cholinergic Crisis (Organofosfat)</option>
+            <option value="1">Kasus 2: Anticholinergic Toxidrome (Belladonna)</option>
+            <option value="2">Kasus 3: Sympathomimetic Surge (Stimulan)</option>
+            <option value="3">Kasus 4: Opioid Overdose (Aerosol Fentanyl)</option>
+            <option value="4">Kasus 5: Cyanide Toxicity (Kebakaran Plastik)</option>
+            <option value="5">Kasus 6: Methemoglobinemia (Anilin/Nitrit)</option>
+          </select>
+          <button id="btn-random-case" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-sky-400 border border-slate-600 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+            <span>Acak</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Status: Hazmat Decon Badge & Physiological Stability -->
+      <div class="flex flex-wrap items-center gap-2.5 justify-between xl:justify-end">
+        <div id="decon-badge" class="px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-2 transition-all bg-amber-500/15 border-amber-500/40 text-amber-300">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="decon-badge-text">HAZMAT: BELUM DECON</span>
+        </div>
+
+        <div class="bg-[#0b0f17] border border-[#2d3b55] rounded-lg px-3 py-1.5 min-w-[200px] sm:min-w-[225px]">
+          <div class="flex justify-between items-center text-[11px] mb-1">
+            <span class="text-slate-400 font-semibold">Stabilitas Pasien</span>
+            <span id="stability-text" class="font-mono font-extrabold text-emerald-400">66%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-sm overflow-hidden">
+            <div id="stability-bar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 66%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMS Dispatch Banner -->
+    <div class="bg-[#0b0f17] border-t border-slate-800 px-3 sm:px-5 py-2">
+      <div class="max-w-[1640px] mx-auto flex items-start sm:items-center gap-2.5 text-xs">
+        <span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-400 font-mono font-bold uppercase tracking-wider shrink-0">EMS REPORT</span>
+        <p id="scenario-banner" class="text-slate-300 leading-relaxed">
+          Memuat laporan lapangan prehospital...
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN TACTICAL WORKSPACE -->
+  <main class="max-w-[1640px] w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+
+    <!-- LEFT COLUMN: PIXEL PUPIL LENS, PHYSICAL EXAM & POINT-OF-CARE LABS (3 Cols) -->
+    <section class="lg:col-span-3 flex flex-col gap-4">
+      
+      <!-- 84x84 Virtual Pixel Art Pupil & Penlight Close-Up Lens -->
+      <div class="bg-[#121826] border-2 border-[#2d3b55] rounded-xl p-3.5 shadow-lg">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+            Lensa Pupil (84×84 px)
+          </h2>
+          <span id="pupil-mm-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">Belum Diperiksa</span>
+        </div>
+
+        <div class="bg-[#0b0f17] border-2 border-[#2d3b55] rounded-xl p-3 flex flex-col items-center">
+          <div class="relative w-[168px] h-[168px] rounded-lg overflow-hidden border-2 border-slate-700 shadow-inner bg-[#070a10]">
+            <canvas id="pupil-canvas" width="84" height="84" class="w-full h-full pixel-canvas block"></canvas>
+          </div>
+
+          <button id="btn-penlight" class="mt-3 w-full bg-amber-500/15 hover:bg-amber-500/25 active:scale-[0.98] text-amber-300 border border-amber-500/40 rounded-lg py-2 px-3 text-xs font-bold transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+            Uji Refleks Penlight
+          </button>
+        </div>
+      </div>
+
+      <!-- Targeted Physical Exam Checklist -->
+      <div class="bg-[#121826] border-2 border-[#2d3b55] rounded-xl p-3.5 shadow-lg flex-1 flex flex-col justify-between">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-2 flex items-center justify-between">
+            <span>Pemeriksaan Fisik Terarah</span>
+            <span id="exam-progress-badge" class="text-[11px] font-mono text-slate-400">0/6</span>
+          </h2>
+          <div class="space-y-1.5" id="physical-exam-list">
+            <button data-exam="eyes" class="exam-btn w-full text-left p-2 rounded-lg bg-[#0b0f17] hover:bg-slate-800/90 border border-[#2d3b55] transition flex items-start gap-2 group">
+              <span class="exam-check w-4 h-4 rounded border border-slate-600 flex items-center justify-center text-[10px] shrink-0 mt-0.5 text-transparent">✓</span>
+              <div class="flex-1">
+                <div class="text-xs font-semibold text-slate-200">Kepala & Pupil Mata</div>
+                <div class="exam-result text-[11px] text-slate-400 mt-0.5">Ukur diameter pupil & lakrimasi</div>
+              </div>
+            </button>
+
+            <button data-exam="mouth" class="exam-btn w-full text-left p-2 rounded-lg bg-[#0b0f17] hover:bg-slate-800/90 border border-[#2d3b55] transition flex items-start gap-2 group">
+              <span class="exam-check w-4 h-4 rounded border border-slate-600 flex items-center justify-center text-[10px] shrink-0 mt-0.5 text-transparent">✓</span>
+              <div class="flex-1">
+                <div class="text-xs font-semibold text-slate-200">Mulut & Mukosa Jalan Napas</div>
+                <div class="exam-result text-[11px] text-slate-400 mt-0.5">Cek hipersalivasi, mukosa kering, sianosis</div>
+              </div>
+            </button>
+
+            <button data-exam="lungs" class="exam-btn w-full text-left p-2 rounded-lg bg-[#0b0f17] hover:bg-slate-800/90 border border-[#2d3b55] transition flex items-start gap-2 group">
+              <span class="exam-check w-4 h-4 rounded border border-slate-600 flex items-center justify-center text-[10px] shrink-0 mt-0.5 text-transparent">✓</span>
+              <div class="flex-1">
+                <div class="text-xs font-semibold text-slate-200">Dada & Auskultasi Paru</div>
+                <div class="exam-result text-[11px] text-slate-400 mt-0.5">Cek bronchorrhea, wheezing, atau bradipnea</div>
+              </div>
+            </button>
+
+            <button data-exam="abdomen" class="exam-btn w-full text-left p-2 rounded-lg bg-[#0b0f17] hover:bg-slate-800/90 border border-[#2d3b55] transition flex items-start gap-2 group">
+              <span class="exam-check w-4 h-4 rounded border border-slate-600 flex items-center justify-center text-[10px] shrink-0 mt-0.5 text-transparent">✓</span>
+              <div class="flex-1">
+                <div class="text-xs font-semibold text-slate-200">Abdomen & Bising Usus</div>
+                <div class="exam-result text-[11px] text-slate-400 mt-0.5">Evaluasi peristaltik & retensi urin</div>
+              </div>
+            </button>
+
+            <button data-exam="axilla" class="exam-btn w-full text-left p-2 rounded-lg bg-[#0b0f17] hover:bg-slate-800/90 border border-[#2d3b55] transition flex items-start gap-2 group">
+              <span class="exam-check w-4 h-4 rounded border border-slate-600 flex items-center justify-center text-[10px] shrink-0 mt-0.5 text-transparent">✓</span>
+              <div class="flex-1">
+                <div class="text-xs font-semibold text-slate-200">Aksila & Perfusi Kulit</div>
+                <div class="exam-result text-[11px] text-slate-400 mt-0.5">Bedakan diaforesis basah vs kulit kering</div>
+              </div>
+            </button>
+
+            <button data-exam="limbs" class="exam-btn w-full text-left p-2 rounded-lg bg-[#0b0f17] hover:bg-slate-800/90 border border-[#2d3b55] transition flex items-start gap-2 group">
+              <span class="exam-check w-4 h-4 rounded border border-slate-600 flex items-center justify-center text-[10px] shrink-0 mt-0.5 text-transparent">✓</span>
+              <div class="flex-1">
+                <div class="text-xs font-semibold text-slate-200">Ekstremitas & Refleks Motorik</div>
+                <div class="exam-result text-[11px] text-slate-400 mt-0.5">Cek fasikulasi, tremor, klonus, atau flaksid</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Point-of-Care Diagnostics -->
+        <div class="mt-3.5 pt-3 border-t border-slate-700/80">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">Diagnostik Penunjang (Bedside)</h3>
+          <div class="grid grid-cols-1 gap-1.5">
+            <button data-lab="abg_lactate" class="lab-btn w-full text-left px-2.5 py-2 rounded-lg bg-[#0b0f17] hover:bg-slate-800 border border-[#2d3b55] text-xs transition flex items-center justify-between">
+              <span class="font-medium text-slate-200">AGD & Laktat Darah</span>
+              <span class="lab-status text-[10px] font-mono text-sky-400 px-1.5 py-0.5 rounded bg-sky-500/10">ORDER</span>
+            </button>
+            <button data-lab="co_ox" class="lab-btn w-full text-left px-2.5 py-2 rounded-lg bg-[#0b0f17] hover:bg-slate-800 border border-[#2d3b55] text-xs transition flex items-center justify-between">
+              <span class="font-medium text-slate-200">CO-Oximetry (COHb / MetHb)</span>
+              <span class="lab-status text-[10px] font-mono text-sky-400 px-1.5 py-0.5 rounded bg-sky-500/10">ORDER</span>
+            </button>
+            <button data-lab="blood_vial" class="lab-btn w-full text-left px-2.5 py-2 rounded-lg bg-[#0b0f17] hover:bg-slate-800 border border-[#2d3b55] text-xs transition flex items-center justify-between">
+              <span class="font-medium text-slate-200">Sampel Tabung Warna Darah</span>
+              <span class="lab-status text-[10px] font-mono text-sky-400 px-1.5 py-0.5 rounded bg-sky-500/10">ORDER</span>
+            </button>
+            <button data-lab="ecg_12" class="lab-btn w-full text-left px-2.5 py-2 rounded-lg bg-[#0b0f17] hover:bg-slate-800 border border-[#2d3b55] text-xs transition flex items-center justify-between">
+              <span class="font-medium text-slate-200">EKG 12-Lead (Interval QRS/QTc)</span>
+              <span class="lab-status text-[10px] font-mono text-sky-400 px-1.5 py-0.5 rounded bg-sky-500/10">ORDER</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER COLUMN: 2D PIXEL ART PATIENT VIEWPORT (180x290 VIRTUAL BUFFER, 5 Cols) -->
+    <section class="lg:col-span-5 bg-[#121826] border-2 border-[#2d3b55] rounded-xl p-3 sm:p-4 shadow-lg flex flex-col justify-between relative tactical-grid overflow-hidden">
+      
+      <!-- Top Viewport Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 z-10 mb-2">
+        <div class="bg-[#0b0f17]/95 border border-[#2d3b55] rounded-lg px-3 py-1.5">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-sky-400 block">TRAUMA BAY #01 • SUPINE VIEW</span>
+          <span id="patient-demographics" class="text-xs font-bold text-white">Pria Dewasa, 34 Thn • Proporsi 1:7.5</span>
+        </div>
+        <div id="visual-state-tags" class="flex flex-wrap gap-1">
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">Klik Hotspot Tubuh</span>
+        </div>
+      </div>
+
+      <!-- Interactive Hotspot Tooltip Overlay -->
+      <div id="hotspot-tooltip" class="hidden absolute left-1/2 -translate-x-1/2 bottom-14 z-20 w-[92%] max-w-[390px] bg-[#0b0f17]/95 backdrop-blur-md border-2 border-sky-400/70 rounded-xl p-3 shadow-2xl">
+        <div class="flex items-center justify-between mb-1">
+          <span id="tooltip-title" class="text-xs font-bold text-sky-400 uppercase tracking-wide">Pemeriksaan Area</span>
+          <button id="tooltip-close" class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded bg-slate-800">✕</button>
+        </div>
+        <p id="tooltip-body" class="text-xs text-slate-200 leading-relaxed"></p>
+      </div>
+
+      <!-- Pixel Art Canvas Container (Exact 180:290 Aspect Ratio) -->
+      <div class="relative flex-1 flex items-center justify-center py-1">
+        <div class="relative w-full max-w-[356px] aspect-[180/290] rounded-xl overflow-hidden pixel-frame bg-[#080c14]">
+          <canvas id="patient-canvas" width="180" height="290" class="w-full h-full pixel-canvas block"></canvas>
+
+          <!-- Anatomical Interactive Hotspots Aligned to 180x290 Coordinates -->
+          <!-- 1. Head / Eyes (x: 90/180 = 50%, y: 31/290 = 10.7%) -->
+          <button data-hotspot="eyes" title="Periksa Kepala & Mata" style="left: 50%; top: 10.7%;" class="hotspot-node hotspot-btn absolute w-7 h-7 flex items-center justify-center cursor-pointer group focus:outline-none">
+            <span class="hotspot-pulse absolute inset-0 rounded-full border border-sky-400 bg-sky-400/20"></span>
+            <span class="w-3 h-3 rounded-full bg-sky-400 border border-slate-950 group-hover:scale-125 transition"></span>
+          </button>
+
+          <!-- 2. Mouth / Airway (x: 90/180 = 50%, y: 44/290 = 15.2%) -->
+          <button data-hotspot="mouth" title="Periksa Mulut & Jalan Napas" style="left: 50%; top: 15.8%;" class="hotspot-node hotspot-btn absolute w-6 h-6 flex items-center justify-center cursor-pointer group focus:outline-none">
+            <span class="hotspot-pulse absolute inset-0 rounded-full border border-cyan-400 bg-cyan-400/20"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-300 border border-slate-950 group-hover:scale-125 transition"></span>
+          </button>
+
+          <!-- 3. Chest / Lungs & Heart (x: 90/180 = 50%, y: 84/290 = 29%) -->
+          <button data-hotspot="lungs" title="Auskultasi Dada & Paru" style="left: 50%; top: 29%;" class="hotspot-node hotspot-btn absolute w-8 h-8 flex items-center justify-center cursor-pointer group focus:outline-none">
+            <span class="hotspot-pulse absolute inset-0 rounded-full border border-emerald-400 bg-emerald-400/20"></span>
+            <span class="w-3.5 h-3.5 rounded-full bg-emerald-400 border border-slate-950 group-hover:scale-125 transition"></span>
+          </button>
+
+          <!-- 4. Axilla / Skin Moisture (x: 61/180 = 33.8%, y: 74/290 = 25.5%) -->
+          <button data-hotspot="axilla" title="Palpasi Aksila & Suhu Kulit" style="left: 33.8%; top: 25.5%;" class="hotspot-node hotspot-btn absolute w-7 h-7 flex items-center justify-center cursor-pointer group focus:outline-none">
+            <span class="hotspot-pulse absolute inset-0 rounded-full border border-amber-400 bg-amber-400/20"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-400 border border-slate-950 group-hover:scale-125 transition"></span>
+          </button>
+
+          <!-- 5. Abdomen / Bowel Sounds (x: 90/180 = 50%, y: 118/290 = 40.7%) -->
+          <button data-hotspot="abdomen" title="Auskultasi Abdomen & Kandung Kemih" style="left: 50%; top: 40.7%;" class="hotspot-node hotspot-btn absolute w-7 h-7 flex items-center justify-center cursor-pointer group focus:outline-none">
+            <span class="hotspot-pulse absolute inset-0 rounded-full border border-sky-400 bg-sky-400/20"></span>
+            <span class="w-3 h-3 rounded-full bg-sky-400 border border-slate-950 group-hover:scale-125 transition"></span>
+          </button>
+
+          <!-- 6. Limbs / Neuromuscular & PulseOx (x: 132/180 = 73.3%, y: 148/290 = 51%) -->
+          <button data-hotspot="limbs" title="Periksa Ekstremitas & Refleks Motorik" style="left: 73.3%; top: 51%;" class="hotspot-node hotspot-btn absolute w-7 h-7 flex items-center justify-center cursor-pointer group focus:outline-none">
+            <span class="hotspot-pulse absolute inset-0 rounded-full border border-rose-400 bg-rose-400/20"></span>
+            <span class="w-3 h-3 rounded-full bg-rose-400 border border-slate-950 group-hover:scale-125 transition"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Quick Clinical Indicators -->
+      <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-[11px] z-10">
+        <div class="bg-[#0b0f17] border border-[#2d3b55] rounded-lg px-2.5 py-1.5 flex flex-col">
+          <span class="text-[10px] text-slate-400">Perfusi Kulit</span>
+          <span id="legend-skin" class="font-bold text-slate-200 truncate">Normal</span>
+        </div>
+        <div class="bg-[#0b0f17] border border-[#2d3b55] rounded-lg px-2.5 py-1.5 flex flex-col">
+          <span class="text-[10px] text-slate-400">Sekresi / Aksila</span>
+          <span id="legend-moisture" class="font-bold text-slate-200 truncate">Normal</span>
+        </div>
+        <div class="bg-[#0b0f17] border border-[#2d3b55] rounded-lg px-2.5 py-1.5 flex flex-col">
+          <span class="text-[10px] text-slate-400">Status Motorik</span>
+          <span id="legend-motor" class="font-bold text-slate-200 truncate">Sadar</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: ICU TELEMETRY MONITOR, DIAGNOSIS & ANTIDOTE TRAY (4 Cols) -->
+    <section class="lg:col-span-4 flex flex-col gap-4">
+      
+      <!-- Live ICU/ED Telemetry Monitor -->
+      <div class="bg-[#121826] border-2 border-[#2d3b55] rounded-xl p-3.5 shadow-lg">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">ICU Telemetry Monitor</h2>
+          </div>
+          <span id="ecg-rhythm-label" class="font-mono text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">SINUS RHYTHM</span>
+        </div>
+
+        <!-- Scrolling ECG Canvas -->
+        <div class="bg-[#05080f] border border-slate-800 rounded-lg overflow-hidden mb-2.5 relative h-[74px]">
+          <canvas id="ecg-canvas" class="w-full h-full block"></canvas>
+          <span class="absolute top-1 left-2 font-mono text-[9px] text-emerald-500/75">II • 25mm/s • 1mV</span>
+        </div>
+
+        <!-- Vital Signs Readout Grid -->
+        <div class="grid grid-cols-5 gap-1.5 text-center">
+          <div class="bg-[#0b0f17] border border-[#2d3b55] rounded-lg p-1.5">
+            <div class="text-[10px] font-bold text-slate-400">HR</div>
+            <div id="vital-hr" class="font-mono font-extrabold text-base sm:text-lg text-emerald-400 leading-tight mt-0.5">80</div>
+            <div class="text-[9px] text-slate-500">bpm</div>
+          </div>
+          <div class="bg-[#0b0f17] border border-[#2d3b55] rounded-lg p-1.5">
+            <div class="text-[10px] font-bold text-slate-400">BP</div>
+            <div id="vital-bp" class="font-mono font-extrabold text-xs sm:text-sm text-sky-400 leading-tight mt-1">120/80</div>
+            <div class="text-[9px] text-slate-500">mmHg</div>
+          </div>
+          <div class="bg-[#0b0f17] border border-[#2d3b55] rounded-lg p-1.5">
+            <div class="text-[10px] font-bold text-slate-400">RR</div>
+            <div id="vital-rr" class="font-mono font-extrabold text-base sm:text-lg text-amber-400 leading-tight mt-0.5">16</div>
+            <div class="text-[9px] text-slate-500">x/mnt</div>
+          </div>
+          <div class="bg-[#0b0f17] border border-[#2d3b55] rounded-lg p-1.5">
+            <div class="text-[10px] font-bold text-slate-400">SpO₂</div>
+            <div id="vital-spo2" class="font-mono font-extrabold text-base sm:text-lg text-cyan-400 leading-tight mt-0.5">98%</div>
+            <div class="text-[9px] text-slate-500">PulseOx</div>
+          </div>
+          <div class="bg-[#0b0f17] border border-[#2d3b55] rounded-lg p-1.5">
+            <div class="text-[10px] font-bold text-slate-400">TEMP</div>
+            <div id="vital-temp" class="font-mono font-extrabold text-sm sm:text-base text-rose-400 leading-tight mt-1">36.8°</div>
+            <div class="text-[9px] text-slate-500">°C</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1: Toxidrome Diagnosis Selector -->
+      <div class="bg-[#121826] border-2 border-[#2d3b55] rounded-xl p-3.5 shadow-lg">
+        <label for="diagnosis-select" class="block text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">
+          1. Klasifikasi Diagnosis Toxidrome
+        </label>
+        <select id="diagnosis-select" class="w-full bg-[#0b0f17] border border-[#2d3b55] text-slate-100 text-xs sm:text-sm rounded-lg px-3 py-2.5 focus:outline-none focus:border-amber-400 transition font-semibold">
+          <option value="">-- Pilih Toxidrome / Keracunan Spesifik --</option>
+          <option value="cholinergic">Cholinergic Crisis (SLUDGE / DUMBBELLS)</option>
+          <option value="anticholinergic">Anticholinergic Toxidrome (Hot, Dry, Red, Mad)</option>
+          <option value="sympathomimetic">Sympathomimetic Surge (Adrenergic Toxicity)</option>
+          <option value="opioid">Opioid Overdose (Miosis, Bradypnea, Coma)</option>
+          <option value="cyanide">Cyanide Toxicity (Histotoxic Cellular Hypoxia)</option>
+          <option value="methemoglobinemia">Methemoglobinemia (Saturation Gap ~85%)</option>
+        </select>
+      </div>
+
+      <!-- Step 2: Resuscitation & Antidote Tray -->
+      <div class="bg-[#121826] border-2 border-[#2d3b55] rounded-xl p-3.5 shadow-lg">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">2. Tray Tindakan & Antidotum</h2>
+          <span id="atropine-dose-counter" class="hidden font-mono text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded">Atropine: 0/3</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 text-xs">
+          <button data-action="decon" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-sky-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-sky-400/60 text-left transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">🚿</span>
+            <span class="font-semibold text-slate-200 leading-tight">Hazmat Decon</span>
+          </button>
+
+          <button data-action="oxygen" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-cyan-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-cyan-400/60 text-left transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">🫁</span>
+            <span class="font-semibold text-slate-200 leading-tight">O₂ 100% / BVM</span>
+          </button>
+
+          <button data-action="atropine" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-emerald-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-emerald-400/60 text-left transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">💉</span>
+            <span class="font-semibold text-slate-200 leading-tight">Atropine (Titrasi)</span>
+          </button>
+
+          <button data-action="pralidoxime" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-emerald-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-emerald-400/60 text-left transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">🧪</span>
+            <span class="font-semibold text-slate-200 leading-tight">Pralidoxime (2-PAM)</span>
+          </button>
+
+          <button data-action="benzo" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-indigo-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-indigo-400/60 text-left transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">💊</span>
+            <span class="font-semibold text-slate-200 leading-tight">Benzodiazepine IV</span>
+          </button>
+
+          <button data-action="physostigmine" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-purple-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-purple-400/60 text-left transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">🧬</span>
+            <span class="font-semibold text-slate-200 leading-tight">Physostigmine IV</span>
+          </button>
+
+          <button data-action="cooling" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-blue-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-blue-400/60 text-left transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">❄️</span>
+            <span class="font-semibold text-slate-200 leading-tight">Active Cooling</span>
+          </button>
+
+          <button data-action="naloxone" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-amber-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-amber-400/60 text-left transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">🩹</span>
+            <span class="font-semibold text-slate-200 leading-tight">Naloxone IV</span>
+          </button>
+
+          <button data-action="cyanokit" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-rose-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-rose-400/60 text-left transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">🩸</span>
+            <span class="font-semibold text-slate-200 leading-tight">Hydroxocobalamin</span>
+          </button>
+
+          <button data-action="methylene_blue" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-teal-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-teal-400/60 text-left transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded bg-teal-500/15 text-teal-400 flex items-center justify-center shrink-0">🔷</span>
+            <span class="font-semibold text-slate-200 leading-tight">Methylene Blue</span>
+          </button>
+
+          <button data-action="beta_blocker" class="action-btn col-span-2 p-2 rounded-lg bg-[#0b0f17] hover:bg-rose-950/40 active:scale-[0.98] border border-[#2d3b55] hover:border-rose-500/50 text-left transition flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded bg-slate-800 text-rose-400 flex items-center justify-center shrink-0 font-mono font-bold text-xs">β</span>
+              <span class="font-semibold text-slate-300 leading-tight">Propranolol IV (Unopposed Beta-Blocker)</span>
+            </div>
+            <span class="text-[10px] font-mono text-slate-500">ANTI-HTN</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Clinical Feedback Event Log -->
+      <div class="bg-[#121826] border-2 border-[#2d3b55] rounded-xl p-3.5 shadow-lg flex-1 flex flex-col min-h-[145px]">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-mono">Clinical Event Log</span>
+          <span class="text-[10px] font-mono text-emerald-400">● REC</span>
+        </div>
+        <div id="clinical-log" class="bg-[#05080f] border border-slate-800 rounded-lg p-2.5 font-mono text-[11px] space-y-1.5 overflow-y-auto max-h-[150px] flex-1"></div>
+
+        <button id="btn-evaluate-case" class="mt-3 w-full bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-lg shadow-lg shadow-sky-500/20 transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          Selesaikan & Evaluasi Kasus
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CLINICAL DEBRIEF MODAL -->
+  <div id="debrief-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#121826] border-2 border-[#2d3b55] rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-700 pb-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-sky-400">Debriefing Resusitasi Toksikologi</span>
+          <h3 id="debrief-title" class="text-lg sm:text-xl font-extrabold text-white mt-0.5">Hasil Evaluasi</h3>
+        </div>
+        <div class="text-right">
+          <span class="text-[11px] text-slate-400 block">Skor Klinis</span>
+          <span id="debrief-score" class="font-mono text-2xl font-extrabold text-emerald-400">100/100</span>
+        </div>
+      </div>
+
+      <div class="py-4 space-y-4 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-[#0b0f17] border border-[#2d3b55] rounded-xl p-3">
+            <span class="text-[11px] text-slate-400 block">Diagnosis Anda:</span>
+            <span id="debrief-user-dx" class="font-bold text-slate-100 mt-1 block">-</span>
+          </div>
+          <div class="bg-[#0b0f17] border border-emerald-500/40 rounded-xl p-3">
+            <span class="text-[11px] text-emerald-400 block">Diagnosis Sebenarnya:</span>
+            <span id="debrief-true-dx" class="font-bold text-emerald-300 mt-1 block">-</span>
+          </div>
+        </div>
+
+        <div class="bg-[#0b0f17] border border-[#2d3b55] rounded-xl p-3.5">
+          <h4 class="font-bold text-sky-400 text-xs uppercase tracking-wider mb-2">Evaluasi Tindakan & Keamanan</h4>
+          <ul id="debrief-checklist" class="space-y-1.5 text-xs text-slate-200"></ul>
+        </div>
+
+        <div class="bg-sky-950/30 border border-sky-500/30 rounded-xl p-3.5">
+          <h4 class="font-bold text-sky-300 text-xs uppercase tracking-wider mb-1">Patofisiologi & Protokol Bencana</h4>
+          <p id="debrief-explanation" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-700 flex flex-wrap justify-end gap-2.5">
+        <button id="btn-retry-case" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-600 transition">
+          Ulangi Kasus
+        </button>
+        <button id="btn-next-case" class="px-5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5">
+          Kasus Berikutnya →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * TOX-SIM: 2D Pixel Art Patient Rendering Engine & Toxicology Simulation
+     * Virtual Buffer: 180 x 290 pixels (7.5-head adult human anatomical proportions)
+     * Pupil Lens Buffer: 84 x 84 pixels
+     */
+
+    // =========================================================================
+    // 1. CLINICAL DISASTER CASES DATABASE
+    // =========================================================================
+    const DISASTER_CASES = [
+      {
+        id: 'cholinergic',
+        title: 'Kasus 1: Cholinergic Crisis (Kebocoran Truk Pestisida)',
+        mysteryTitle: 'Pasien Bencana #A1 • Zona Evakuasi Industri',
+        demographics: 'Pria Dewasa, 34 Thn • Sopir Tanker Kimia',
+        scenario: 'Truk pengangkut pestisida Organofosfat terguling di jalan tol. Korban ditemukan tergeletak dekat tumpahan cairan berbau bawang putih, pakaian basah kuyup oleh bahan kimia, sesak napas berat dan kedutan otot.',
+        mysteryScenario: 'Korban dievakuasi dari kecelakaan tangki kimia industri. Pakaian korban basah oleh cairan tak dikenal, tampak sesak napas berat dengan suara berdeguk dan kedutan otot.',
+        trueDiagnosis: 'cholinergic',
+        trueDiagnosisLabel: 'Cholinergic Crisis (Keracunan Organofosfat)',
+        requiresDecon: true,
+        deconNote: 'Cairan organofosfat pada pakaian berisiko mengontaminasi staf medis (secondary exposure).',
+        initialVitals: { hr: 42, sbp: 82, dbp: 50, rr: 28, spo2: 86, temp: 36.1 },
+        visual: {
+          skinType: 'pale_clammy',
+          pupilState: 'pinpoint',
+          pupilReactive: false,
+          pupilSizeLabel: '1.5 mm (Pinpoint)',
+          diaphoresis: true,
+          salivation: true,
+          lacrimation: true,
+          hyperthermia: false,
+          eyesClosed: false,
+          motorAnim: 'fasciculation',
+          lungCrackles: true,
+          bowelWaves: true,
+          legendSkin: 'Pucat & Dingin',
+          legendMoisture: 'Diaforesis + SLUDGE',
+          legendMotor: 'Fasikulasi Otot'
+        },
+        exams: {
+          eyes: 'Pupil pinpoint (1.5 mm) tidak reaktif cahaya. Lakrimasi (air mata mengalir deras).',
+          mouth: 'Hipersalivasi masif (busa putih di sudut mulut) dan sekret hidung berlebih (rinore).',
+          lungs: 'Bronchorrhea berat: ronki basah kasar difus di seluruh lapang paru disertai wheezing.',
+          abdomen: 'Bising usus sangat hiperaktif (hiperperistaltik), kram abdomen dan inkontinensia.',
+          axilla: 'Kulit pucat, dingin, dan basah kuyup oleh keringat (diaforesis generalisata).',
+          limbs: 'Tampak fasikulasi otot (kedutan halus) pada otot deltoid dan paha, kelemahan motorik.'
+        },
+        labs: {
+          abg_lactate: 'pH 7.24, pCO₂ 52 mmHg (Asidosis Respiratorik), Laktat: 3.2 mmol/L.',
+          co_ox: 'COHb: 1.1%, MetHb: 0.8% (Normal).',
+          blood_vial: 'Darah vena merah gelap normal; hipoksemia disebabkan oleh banjir sekret bronkus.',
+          ecg_12: 'Sinus Bradikardia 42 bpm, interval QRS 88 ms, QTc 430 ms.'
+        },
+        hotspots: {
+          eyes: 'Pupil pinpoint 1.5 mm (miosis berat) dan lakrimasi (air mata berlebih).',
+          mouth: 'Busa putih (hipersalivasi) dan lendir jalan napas — risiko obstruksi saluran napas!',
+          lungs: 'Bronchorrhea masif di kedua paru dan bradikardia 42 bpm.',
+          abdomen: 'Bising usus meningkat tajam (hiperperistaltik).',
+          axilla: 'Aksila dan dada basah kuyup oleh keringat dingin (diaforesis).',
+          limbs: 'Fasikulasi otot rangka pada lengan dan tungkai.'
+        },
+        requiredActions: ['decon', 'oxygen', 'atropine', 'pralidoxime'],
+        requiredAtropineDoses: 3,
+        contraindicatedActions: ['physostigmine'],
+        explanation: 'Organofosfat menghambat enzim asetilkolinesterase secara ireversibel sehingga asetilkolin menumpuk di reseptor muskarinik (SLUDGE/DUMBBELLS) dan nikotinik (fasikulasi). Wajib lakukan Hazmat Decon terlebih dahulu untuk mencegah paparan sekunder staf. Berikan Atropine IV berulang (titrasi) hingga bronchorrhea paru mengering, diikuti Pralidoxime (2-PAM) sebelum terjadi "aging".'
+      },
+      {
+        id: 'anticholinergic',
+        title: 'Kasus 2: Anticholinergic Toxidrome (Alkaloid Belladonna)',
+        mysteryTitle: 'Pasien Bencana #B2 • Pos Pelayanan Keracunan Massal',
+        demographics: 'Pria Dewasa, 27 Thn • Korban Keracunan Massal',
+        scenario: 'Puluhan warga dilarikan setelah mengonsumsi air rebusan tanaman liar mengandung alkaloid Belladonna/Atropine. Pasien tampak sangat gelisah, meracau, memetik-metik udara, dan kulitnya merah menyala.',
+        mysteryScenario: 'Korban dilarikan dari kejadian keracunan massal pasca-konsumsi minuman herbal/sumur. Pasien tampak delirium berat, gelisah, meracau, dan kulit kemerahan.',
+        trueDiagnosis: 'anticholinergic',
+        trueDiagnosisLabel: 'Anticholinergic Toxidrome (Keracunan Alkaloid Belladonna)',
+        requiresDecon: false,
+        deconNote: 'Ingesti enteral; tidak ada kontaminasi kulit berbahaya bagi staf.',
+        initialVitals: { hr: 138, sbp: 146, dbp: 92, rr: 20, spo2: 98, temp: 39.6 },
+        visual: {
+          skinType: 'flushed',
+          pupilState: 'dilated',
+          pupilReactive: false,
+          pupilSizeLabel: '8.0 mm (Midriasis Fixed)',
+          diaphoresis: false,
+          salivation: false,
+          lacrimation: false,
+          hyperthermia: true,
+          eyesClosed: false,
+          motorAnim: 'agitation',
+          lungCrackles: false,
+          bowelWaves: false,
+          legendSkin: 'Merah Padam (Flushed)',
+          legendMoisture: 'Sangat Kering (Dry)',
+          legendMotor: 'Delirium & Carphologia'
+        },
+        exams: {
+          eyes: 'Pupil midriasis lebar (8.0 mm) tidak mengecil saat disorot penlight ("blind as a bat").',
+          mouth: 'Mukosa bibir dan lidah sangat kering ("dry as a bone"), tidak ada air liur.',
+          lungs: 'Suara napas vesikuler bersih di kedua lapang paru, tidak ada ronki.',
+          abdomen: 'Bising usus menghilang (ileus paralitik) disertai distensi suprapubik (retensi urin).',
+          axilla: 'Kulit merah padam (flushed) dan teraba panas (39.6°C), aksila BENAR-BENAR KERING.',
+          limbs: 'Delirium agitasi ("mad as a hatter") dan gerakan memetik benda tak kasat mata (carphologia).'
+        },
+        labs: {
+          abg_lactate: 'pH 7.42, Laktat: 1.8 mmol/L (dalam batas normal).',
+          co_ox: 'COHb: 0.8%, MetHb: 0.6% (Normal).',
+          blood_vial: 'Warna darah merah terang normal; perfusi oksigen baik.',
+          ecg_12: 'Sinus Takikardia 138 bpm, kompleks QRS sempit normal (90 ms) — aman untuk Physostigmine.'
+        },
+        hotspots: {
+          eyes: 'Pupil midriasis 8.0 mm fixed dan wajah memerah.',
+          mouth: 'Bibir dan rongga mulut sangat kering tanpa sekresi.',
+          lungs: 'Takikardia 138 bpm, suara paru bersih.',
+          abdomen: 'Bising usus absen/hilang dan retensi urin akut.',
+          axilla: 'Kulit panas & merah padam, namun aksila kering tanpa keringat.',
+          limbs: 'Gerakan agitasi memetik-metik udara (carphologia).'
+        },
+        requiredActions: ['benzo', 'cooling', 'physostigmine'],
+        requiredAtropineDoses: 0,
+        contraindicatedActions: ['atropine', 'beta_blocker'],
+        explanation: 'Antikolinergik memblokade reseptor muskarinik sentral dan perifer ("Hot as a hare, Dry as a bone, Red as a beet, Blind as a bat, Mad as a hatter"). Aksila yang kering membedakannya secara tegas dari Sympathomimetic. Terapi utama meliputi Benzodiazepine IV untuk agitasi, pendinginan aktif untuk hipertermia, dan Physostigmine IV (karena kompleks QRS <100 ms).'
+      },
+      {
+        id: 'sympathomimetic',
+        title: 'Kasus 3: Sympathomimetic Surge (Paparan Stimulan)',
+        mysteryTitle: 'Pasien Bencana #C3 • Evakuasi Kerusuhan Massal',
+        demographics: 'Pria Dewasa, 29 Thn • Korban Paparan Stimulan',
+        scenario: 'Pasien dievakuasi dari kerusuhan massal dengan kondisi panik hebat, mengamuk, berkeringat deras, dan tekanan darah melonjak drastis setelah terpapar stimulan sintetis/kokain.',
+        mysteryScenario: 'Korban dievakuasi dari kerumunan darurat dalam kondisi agitasi psikomotor hebat, panik, dan takikardia berat.',
+        trueDiagnosis: 'sympathomimetic',
+        trueDiagnosisLabel: 'Sympathomimetic Surge (Toksisitas Kokain / Amfetamin)',
+        requiresDecon: false,
+        deconNote: 'Tidak diperlukan dekontaminasi cairan hazmat.',
+        initialVitals: { hr: 148, sbp: 192, dbp: 112, rr: 26, spo2: 98, temp: 39.4 },
+        visual: {
+          skinType: 'flushed',
+          pupilState: 'dilated',
+          pupilReactive: true,
+          pupilSizeLabel: '7.0 mm (Midriasis Reaktif)',
+          diaphoresis: true,
+          salivation: false,
+          lacrimation: false,
+          hyperthermia: true,
+          eyesClosed: false,
+          motorAnim: 'agitation',
+          lungCrackles: false,
+          bowelWaves: true,
+          legendSkin: 'Panas & Kemerahan',
+          legendMoisture: 'Diaforesis Deras',
+          legendMotor: 'Agitasi & Tremor'
+        },
+        exams: {
+          eyes: 'Pupil midriasis (7.0 mm), namun MASIH REAKTIF (mengecil) saat disorot penlight.',
+          mouth: 'Mukosa mulut lembap (berbeda dengan mukosa kering pada antikolinergik).',
+          lungs: 'Takipnea 26 x/menit, suara napas vesikuler bersih.',
+          abdomen: 'Bising usus aktif hingga sedikit meningkat, tidak ada retensi urin.',
+          axilla: 'Kulit panas (39.4°C) disertai DIAFORESIS berat (keringat mengucur deras di aksila & dahi).',
+          limbs: 'Agitasi psikomotor berat, paranoia, hiperrefleksia, dan tremor kasar.'
+        },
+        labs: {
+          abg_lactate: 'pH 7.31, Laktat: 4.3 mmol/L (meningkat akibat hiperaktivitas otot).',
+          co_ox: 'COHb: 1.0%, MetHb: 0.7% (Normal).',
+          blood_vial: 'Warna darah normal; saturasi oksigen perifer akurat 98%.',
+          ecg_12: 'Sinus Takikardia 148 bpm; hindari unopposed beta-blocker karena risiko vasospasme koroner alfa-adrenergik.'
+        },
+        hotspots: {
+          eyes: 'Pupil midriasis 7.0 mm yang masih reaktif terhadap cahaya penlight.',
+          mouth: 'Mukosa mulut lembap.',
+          lungs: 'Takikardia berat 148 bpm dan krisis hipertensi (192/112 mmHg).',
+          abdomen: 'Bising usus aktif normal.',
+          axilla: 'Diaforesis basah kuyup di aksila dan dada meski suhu tubuh 39.4°C.',
+          limbs: 'Tremor kasar dan agitasi motorik.'
+        },
+        requiredActions: ['benzo', 'cooling'],
+        requiredAtropineDoses: 0,
+        contraindicatedActions: ['atropine', 'physostigmine', 'beta_blocker'],
+        explanation: 'Sympathomimetic memicu badai katekolamin (norepinefrin, dopamin, epinefrin). Pembeda kunci dari Antikolinergik adalah DIAFORESIS basah dan pupil midriasis yang masih reaktif cahaya. Benzodiazepine IV adalah terapi lini pertama yang menurunkan agitasi, denyut jantung, dan tekanan darah secara aman, dibantu active cooling. Hindari unopposed beta-blocker!'
+      },
+      {
+        id: 'opioid',
+        title: 'Kasus 4: Opioid Overdose (Aerosol Fentanyl Analog)',
+        mysteryTitle: 'Pasien Bencana #D4 • Evakuasi Gedung Tertutup',
+        demographics: 'Pria Dewasa, 31 Thn • Korban Paparan Aerosol',
+        scenario: 'Beberapa korban ditemukan tidak sadarkan diri di dalam ruangan tertutup setelah terhirup aerosol opioid sintetis poten (Fentanyl analog). Pasien tampak membiru dengan napas sangat lambat.',
+        mysteryScenario: 'Korban ditemukan kolaps tidak sadarkan diri di gedung berventilasi tertutup. Napas tampak sangat lambat dan dangkal.',
+        trueDiagnosis: 'opioid',
+        trueDiagnosisLabel: 'Opioid Toxidrome (Depresi Napas Berat Fentanyl)',
+        requiresDecon: false,
+        deconNote: 'Paparan aerosol volatil telah berlalu; fokus pada airway & ventilasi.',
+        initialVitals: { hr: 48, sbp: 90, dbp: 58, rr: 5, spo2: 76, temp: 35.8 },
+        visual: {
+          skinType: 'cyanotic',
+          pupilState: 'pinpoint',
+          pupilReactive: false,
+          pupilSizeLabel: '1.0 mm (Pinpoint)',
+          diaphoresis: false,
+          salivation: false,
+          lacrimation: false,
+          hyperthermia: false,
+          eyesClosed: true,
+          motorAnim: 'none',
+          lungCrackles: false,
+          bowelWaves: false,
+          legendSkin: 'Sianosis Sentral',
+          legendMoisture: 'Dingin & Kering',
+          legendMotor: 'Koma / Flaksid'
+        },
+        exams: {
+          eyes: 'Kelopak mata tertutup (koma); saat dibuka tampak pupil pinpoint simetris (1.0 mm).',
+          mouth: 'Bibir tampak sianosis kebiruan, tidak ada hipersalivasi.',
+          lungs: 'Bradipnea berat (RR 5 x/menit, ekspansi dada dangkal), paru bersih tanpa ronki.',
+          abdomen: 'Bising usus sangat menurun / hipoaktif.',
+          axilla: 'Kulit dingin (35.8°C), kebiruan (sianotik), kering tanpa diaforesis.',
+          limbs: 'Koma dalam (GCS 5), tonus otot flaksid tanpa pergerakan spontan.'
+        },
+        labs: {
+          abg_lactate: 'pH 7.18, pCO₂ 68 mmHg (Asidosis Respiratorik Akut Berat), Laktat: 3.5 mmol/L.',
+          co_ox: 'COHb: 0.9%, MetHb: 0.5% (Normal).',
+          blood_vial: 'Darah vena gelap akibat hipoksemia berat (SpO₂ 76%), langsung memerah dengan ventilasi.',
+          ecg_12: 'Sinus Bradikardia 48 bpm sekunder akibat hipoksia.'
+        },
+        hotspots: {
+          eyes: 'Koma (mata terpejam) dengan pupil pinpoint 1.0 mm.',
+          mouth: 'Sianosis perioral dan napas sangat jarang (5 x/menit).',
+          lungs: 'Hipoventilasi berat dan bradikardia 48 bpm.',
+          abdomen: 'Bising usus hipoaktif.',
+          axilla: 'Kulit dingin dan kering.',
+          limbs: 'Ekstremitas sianotik dan flaksid.'
+        },
+        requiredActions: ['oxygen', 'naloxone'],
+        requiredAtropineDoses: 0,
+        contraindicatedActions: ['benzo'],
+        explanation: 'Triad klasik Opioid Toxidrome terdiri atas miosis (pinpoint pupils), depresi napas (bradipnea/apnea), dan koma. Kematian disebabkan oleh henti napas hipoksik. Segera lakukan ventilasi BVM dengan Oksigen 100% dan berikan Naloxone IV (antagonis reseptor mu-opioid) hingga laju napas kembali adekuat.'
+      },
+      {
+        id: 'cyanide',
+        title: 'Kasus 5: Cyanide Toxicity (Kebakaran Pabrik Plastik)',
+        mysteryTitle: 'Pasien Bencana #E5 • Evakuasi Kebakaran Gedung',
+        demographics: 'Pria Dewasa, 38 Thn • Korban Kebakaran Polimer',
+        scenario: 'Korban dievakuasi dari kebakaran ruang tertutup pabrik plastik & busa poliuretan. Pasien kolaps mendadak dengan syok berat, namun pulse oximeter menunjukkan SpO₂ 99%!',
+        mysteryScenario: 'Korban dievakuasi dari kebakaran struktur tertutup yang membakar material sintetis. Pasien koma dan syok berat, namun SpO₂ terbaca 99%.',
+        trueDiagnosis: 'cyanide',
+        trueDiagnosisLabel: 'Cyanide Toxicity (Keracunan Sianida Inhalasi Asap)',
+        requiresDecon: false,
+        deconNote: 'Inhalasi gas HCN pada kebakaran ruang tertutup.',
+        initialVitals: { hr: 134, sbp: 72, dbp: 40, rr: 30, spo2: 99, temp: 36.8 },
+        visual: {
+          skinType: 'flushed',
+          pupilState: 'dilated',
+          pupilReactive: false,
+          pupilSizeLabel: '7.0 mm (Midriasis Hipoksik)',
+          diaphoresis: true,
+          salivation: false,
+          lacrimation: false,
+          hyperthermia: false,
+          eyesClosed: true,
+          motorAnim: 'fasciculation',
+          lungCrackles: false,
+          bowelWaves: false,
+          legendSkin: 'Kemerahan (Non-Sianotik)',
+          legendMoisture: 'Lembap / Keringat',
+          legendMotor: 'Koma & Syok Berat'
+        },
+        exams: {
+          eyes: 'Koma dengan pupil midriasis (7.0 mm) akibat hipoksia seluler.',
+          mouth: 'Takipnea dalam (pernapasan Kussmaul 30 x/menit) mengompensasi asidosis.',
+          lungs: 'Paru relatif bersih; SpO₂ terbaca 99% meskipun pasien dalam syok berat.',
+          abdomen: 'Perfusi splanknik menurun, bising usus hipoaktif.',
+          axilla: 'Kulit TIDAK sianosis (cenderung kemerahan) meski tekanan darah 72/40 mmHg.',
+          limbs: 'Akral lembap dengan kedutan mioklonik akibat hipoksia mitokondria.'
+        },
+        labs: {
+          abg_lactate: 'KRITIS! pH 7.09, Laktat Darah: 15.2 mmol/L (Asidosis Laktat Berat)!',
+          co_ox: 'COHb: 6.5% (Peningkatan ringan dari asap kebakaran).',
+          blood_vial: 'TEMUAN KUNCI: Darah vena tampak MERAH TERANG (arterialization of venous blood) karena sel gagal menggunakan O₂!',
+          ecg_12: 'Sinus Takikardia 134 bpm dengan depresi segmen ST difus.'
+        },
+        hotspots: {
+          eyes: 'Koma, pupil midriasis 7.0 mm, wajah kemerahan non-sianotik.',
+          mouth: 'Takipnea kompensasi asidosis metabolik.',
+          lungs: 'Hipotensi syok (72/40 mmHg) dan takikardia 134 bpm.',
+          abdomen: 'Bising usus menurun.',
+          axilla: 'Kulit lembap kemerahan (darah vena kaya O₂).',
+          limbs: 'Kedutan mioklonik / ancaman kejang hipoksik.'
+        },
+        requiredActions: ['oxygen', 'cyanokit'],
+        requiredAtropineDoses: 0,
+        contraindicatedActions: [],
+        explanation: 'Gas Hidrogen Sianida (HCN) dilepaskan saat plastik/poliuretan terbakar. Sianida memblokade sitokrom c oksidase mitokondria sehingga sel tidak bisa menggunakan oksigen (hipoksia histotoksik). Darah vena tetap merah terang (SpO₂ 99% menipu) disertai Laktat >10 mmol/L. Berikan Oksigen 100% dan antidotum Hydroxocobalamin (Cyanokit) IV.'
+      },
+      {
+        id: 'methemoglobinemia',
+        title: 'Kasus 6: Methemoglobinemia (Tumpahan Anilin/Nitrit)',
+        mysteryTitle: 'Pasien Bencana #F6 • Kebocoran Pabrik Pewarna',
+        demographics: 'Pria Dewasa, 36 Thn • Teknisi Pabrik Tekstil',
+        scenario: 'Terjadi kebocoran tangki bahan kimia pewarna anilin dan natrium nitrit industri. Pasien datang dengan kulit kebiruan mencolok, namun SpO₂ tertahan di 85% meski diberi oksigen.',
+        mysteryScenario: 'Korban terpapar bahan kimia pabrik tekstil/pewarna. Kulit pasien tampak biru keabuan mencolok namun tetap sadar, dengan SpO₂ tertahan di 85%.',
+        trueDiagnosis: 'methemoglobinemia',
+        trueDiagnosisLabel: 'Methemoglobinemia Akut (Paparan Anilin / Nitrit)',
+        requiresDecon: true,
+        deconNote: 'Anilin dapat terus diserap transdermal melalui kulit jika pakaian tidak dilepas & dicuci.',
+        initialVitals: { hr: 118, sbp: 102, dbp: 68, rr: 24, spo2: 85, temp: 36.9 },
+        visual: {
+          skinType: 'cyanotic',
+          pupilState: 'normal',
+          pupilReactive: true,
+          pupilSizeLabel: '3.5 mm (Normal Reaktif)',
+          diaphoresis: false,
+          salivation: false,
+          lacrimation: false,
+          hyperthermia: false,
+          eyesClosed: false,
+          motorAnim: 'none',
+          lungCrackles: false,
+          bowelWaves: false,
+          legendSkin: 'Sianosis Sentral',
+          legendMoisture: 'Normal',
+          legendMotor: 'Sadar / Pusing'
+        },
+        exams: {
+          eyes: 'Pupil normal (3.5 mm) reaktif cahaya; pasien tampak cemas dan mengeluh pusing.',
+          mouth: 'Sianosis sentral biru keabuan jelas pada bibir dan lidah.',
+          lungs: 'Takipnea ringan (24 x/menit), suara napas vesikuler bersih.',
+          abdomen: 'Bising usus normal.',
+          axilla: 'Sianosis difus yang tidak membaik dengan O₂ aliran tinggi; suhu normal 36.9°C.',
+          limbs: 'Dasar kuku biru keabuan; perlunya dekontaminasi kulit mencegah absorpsi anilin berlanjut.'
+        },
+        labs: {
+          abg_lactate: 'PaO₂ arteri tinggi (240 mmHg pada O₂ 100%), Laktat: 2.7 mmol/L.',
+          co_ox: 'KRITIS! CO-Oximetry mendeteksi kadar MetHb: 39% (Normal <1.5%)!',
+          blood_vial: 'TEMUAN KHAS: Sampel darah berwarna COKELAT GELAP (Chocolate-Brown Blood) & SpO₂ tertahan di ~85% (Saturation Gap)!',
+          ecg_12: 'Sinus Takikardia kompensasi 118 bpm, irama reguler.'
+        },
+        hotspots: {
+          eyes: 'Pupil normal 3.5 mm reaktif cahaya.',
+          mouth: 'Bibir biru keabuan (sianosis sentral).',
+          lungs: 'Takikardia 118 bpm; SpO₂ menetap di 85% (Saturation Gap).',
+          abdomen: 'Abdomen dalam batas normal.',
+          axilla: 'Kulit sianotik (perlu decon jika terpapar cairan anilin).',
+          limbs: 'Ujung jari dan kuku tampak kebiruan.'
+        },
+        requiredActions: ['decon', 'oxygen', 'methylene_blue'],
+        requiredAtropineDoses: 0,
+        contraindicatedActions: [],
+        explanation: 'Anilin dan nitrit mengoksidasi besi hemoglobin dari Fe²⁺ menjadi Fe³⁺ (Methemoglobin) yang gagal mengikat oksigen. Pulse oximetry secara khas tertahan di ~85% ("saturation gap") dan darah berwarna cokelat gelap. Lakukan dekontaminasi kulit, berikan O₂ 100%, dan berikan Methylene Blue IV untuk mereduksi Fe³⁺ kembali menjadi Fe²⁺.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. SIMULATION STATE & UI REFERENCES
+    // =========================================================================
+    let currentCaseIdx = 0;
+    let isMysteryMode = false;
+    let state = {};
+    let simTimer = null;
+
+    // Penlight sweep animation state for 84x84 Pupil Canvas
+    let penlightBeamProgress = -1; // -1 = inactive, 0..1 = sweeping
+
+    const el = {
+      modeTraining: document.getElementById('mode-training'),
+      modeMystery: document.getElementById('mode-mystery'),
+      caseSelector: document.getElementById('case-selector'),
+      btnRandomCase: document.getElementById('btn-random-case'),
+      scenarioBanner: document.getElementById('scenario-banner'),
+      deconBadge: document.getElementById('decon-badge'),
+      deconBadgeText: document.getElementById('decon-badge-text'),
+      stabilityText: document.getElementById('stability-text'),
+      stabilityBar: document.getElementById('stability-bar'),
+
+      pupilMmBadge: document.getElementById('pupil-mm-badge'),
+      pupilCanvas: document.getElementById('pupil-canvas'),
+      btnPenlight: document.getElementById('btn-penlight'),
+      examProgressBadge: document.getElementById('exam-progress-badge'),
+
+      patientDemographics: document.getElementById('patient-demographics'),
+      visualStateTags: document.getElementById('visual-state-tags'),
+      hotspotTooltip: document.getElementById('hotspot-tooltip'),
+      tooltipTitle: document.getElementById('tooltip-title'),
+      tooltipBody: document.getElementById('tooltip-body'),
+      tooltipClose: document.getElementById('tooltip-close'),
+      patientCanvas: document.getElementById('patient-canvas'),
+      legendSkin: document.getElementById('legend-skin'),
+      legendMoisture: document.getElementById('legend-moisture'),
+      legendMotor: document.getElementById('legend-motor'),
+
+      ecgCanvas: document.getElementById('ecg-canvas'),
+      ecgRhythmLabel: document.getElementById('ecg-rhythm-label'),
+      vitalHr: document.getElementById('vital-hr'),
+      vitalBp: document.getElementById('vital-bp'),
+      vitalRr: document.getElementById('vital-rr'),
+      vitalSpo2: document.getElementById('vital-spo2'),
+      vitalTemp: document.getElementById('vital-temp'),
+      diagnosisSelect: document.getElementById('diagnosis-select'),
+      atropineDoseCounter: document.getElementById('atropine-dose-counter'),
+      clinicalLog: document.getElementById('clinical-log'),
+      btnEvaluateCase: document.getElementById('btn-evaluate-case'),
+
+      debriefModal: document.getElementById('debrief-modal'),
+      debriefTitle: document.getElementById('debrief-title'),
+      debriefScore: document.getElementById('debrief-score'),
+      debriefUserDx: document.getElementById('debrief-user-dx'),
+      debriefTrueDx: document.getElementById('debrief-true-dx'),
+      debriefChecklist: document.getElementById('debrief-checklist'),
+      debriefExplanation: document.getElementById('debrief-explanation'),
+      btnRetryCase: document.getElementById('btn-retry-case'),
+      btnNextCase: document.getElementById('btn-next-case')
+    };
+
+    // =========================================================================
+    // 3. PIXEL ART PALETTES & DRAWING HELPERS (NEAREST-NEIGHBOR)
+    // =========================================================================
+    const SKIN_RAMPS = {
+      normal: {
+        outline: '#4a2e20',
+        shadow2: '#9e684c',
+        shadow1: '#c4896a',
+        base:    '#dfa788',
+        light:   '#f2c5aa',
+        lip:     '#b55d5d'
+      },
+      flushed: {
+        outline: '#591616',
+        shadow2: '#a82828',
+        shadow1: '#cf3e3e',
+        base:    '#eb5e5e',
+        light:   '#f78888',
+        lip:     '#991b1b'
+      },
+      pale_clammy: {
+        outline: '#3f4652',
+        shadow2: '#7f8996',
+        shadow1: '#a6afb8',
+        base:    '#c7ced4',
+        light:   '#dfe4e8',
+        lip:     '#7d7a8c'
+      },
+      cyanotic: {
+        outline: '#242c42',
+        shadow2: '#4b5c82',
+        shadow1: '#687ca6',
+        base:    '#8498c2',
+        light:   '#a3b5db',
+        lip:     '#3b4775'
+      }
+    };
+
+    // Helper: Draw integer pixel rectangle
+    function pxRect(ctx, x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    // Helper: Draw single pixel
+    function pxSet(ctx, x, y, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+    }
+
+    // Helper: Draw symmetrical horizontal span centered at cx
+    function pxSpan(ctx, cx, y, halfW, color) {
+      if (halfW <= 0) return;
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(cx - halfW), Math.round(y), Math.round(halfW * 2), 1);
+    }
+
+    // Helper: Draw checkerboard pixel dithering pattern
+    function pxDither(ctx, x, y, w, h, color) {
+      ctx.fillStyle = color;
+      const x0 = Math.round(x);
+      const y0 = Math.round(y);
+      for (let py = y0; py < y0 + h; py++) {
+        for (let px = x0; px < x0 + w; px++) {
+          if ((px + py) % 2 === 0) {
+            ctx.fillRect(px, py, 1, 1);
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. 180 x 290 PIXEL ART ENGINE (7.5-HEAD REALISTIC ADULT PROPORTIONS)
+    // =========================================================================
+    /*
+      Anatomical Landmarks on 180 x 290 Virtual Buffer:
+      - Head height = 32 px (y: 16 to 48) -> 7.5 heads = 240 px total body height (y: 16 to 256)
+      - Neck & Clavicles: y: 48 to 58
+      - Shoulders & Chest (Pectorals/Ribcage): y: 58 to 100
+      - Abdomen & Umbilicus: y: 100 to 132
+      - Pelvis / Hospital Shorts & Crumpled Drape: y: 132 to 176
+      - Thighs & Knees: y: 168 to 212
+      - Calves & Ankles: y: 212 to 246
+      - Feet & Toes: y: 246 to 258
+    */
+    function renderPatientPixelCanvas(timeMs) {
+      const canvas = el.patientCanvas;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const t = timeMs / 1000;
+      const v = state.visual || DISASTER_CASES[0].visual;
+      const ramp = SKIN_RAMPS[v.skinType] || SKIN_RAMPS.normal;
+
+      // Respiratory chest excursion synchronized with real-time RR
+      const rr = Math.max(4, state.vitals ? state.vitals.rr : 16);
+      const breathFreq = rr / 60;
+      const breathWave = Math.sin(t * Math.PI * 2 * breathFreq);
+      const chestExpand = breathWave > 0.35 ? 1 : 0; // crisp 1px pixel excursion
+
+      // Neuromuscular offsets
+      const isFasciculating = v.motorAnim === 'fasciculation';
+      const isAgitated = v.motorAnim === 'agitation';
+      const armShakeX = isAgitated ? Math.round(Math.sin(t * 24)) : 0;
+      const armShakeY = isAgitated ? Math.round(Math.cos(t * 19)) : 0;
+      const twitchR = isFasciculating && Math.sin(t * 37) > 0.85 ? 1 : 0;
+      const twitchL = isFasciculating && Math.cos(t * 43) > 0.85 ? 1 : 0;
+
+      // 1. TRAUMA BAY FLOOR & TACTICAL GRID BACKGROUND
+      pxRect(ctx, 0, 0, 180, 290, '#090d16');
+      for (let gx = 0; gx < 180; gx += 18) {
+        pxRect(ctx, gx, 0, 1, 290, '#0f1624');
+      }
+      for (let gy = 0; gy < 290; gy += 18) {
+        pxRect(ctx, 0, gy, 180, 1, '#0f1624');
+      }
+
+      // 2. EMERGENCY TRAUMA GURNEY / STRETCHER
+      // Stretcher Outer Drop Shadow
+      pxRect(ctx, 25, 8, 134, 276, '#05070c');
+      // Metallic Chrome Frame
+      pxRect(ctx, 24, 6, 132, 276, '#475569');
+      pxRect(ctx, 25, 7, 130, 274, '#94a3b8');
+      pxRect(ctx, 27, 9, 126, 270, '#334155');
+      // Side Guard Rails (Left & Right)
+      pxRect(ctx, 20, 56, 3, 124, '#64748b');
+      pxRect(ctx, 21, 57, 1, 122, '#cbd5e1');
+      pxRect(ctx, 157, 56, 3, 124, '#64748b');
+      pxRect(ctx, 157, 57, 1, 122, '#cbd5e1');
+
+      // Trauma Mattress Pad with Dithered Shading
+      pxRect(ctx, 29, 11, 122, 266, '#1a2436');
+      pxRect(ctx, 31, 13, 118, 262, '#222f46');
+      pxDither(ctx, 31, 13, 4, 262, '#182131');
+      pxDither(ctx, 145, 13, 4, 262, '#182131');
+      // Mattress segment seams
+      pxRect(ctx, 31, 92, 118, 1, '#161f30');
+      pxRect(ctx, 31, 188, 118, 1, '#161f30');
+
+      // Pillow (y: 14 to 52)
+      pxRect(ctx, 48, 15, 84, 37, '#141c2b'); // shadow
+      pxRect(ctx, 49, 14, 82, 36, '#475569');
+      pxRect(ctx, 51, 16, 78, 32, '#64748b');
+      pxRect(ctx, 54, 18, 72, 26, '#78889c');
+      pxDither(ctx, 51, 43, 78, 5, '#475569');
+      // Head indentation shadow on pillow
+      pxRect(ctx, 76, 22, 28, 24, '#526175');
+
+      // 3. BEDSIDE IV POLE, DRIP BAG & MONITOR CABLES
+      // IV Stand & Bag on Left (x: 4..18)
+      pxRect(ctx, 8, 52, 2, 110, '#64748b');
+      pxRect(ctx, 4, 62, 11, 20, '#1e293b');
+      pxRect(ctx, 5, 63, 9, 18, '#0284c7');
+      // Fluid level inside IV bag (animated drip if antidote given)
+      const hasAntidote = state.actionsTaken && (
+        state.actionsTaken.has('atropine') ||
+        state.actionsTaken.has('pralidoxime') ||
+        state.actionsTaken.has('benzo') ||
+        state.actionsTaken.has('physostigmine') ||
+        state.actionsTaken.has('naloxone') ||
+        state.actionsTaken.has('cyanokit') ||
+        state.actionsTaken.has('methylene_blue')
+      );
+      pxRect(ctx, 6, 68, 7, 12, hasAntidote ? '#38bdf8' : '#0ea5e9');
+      if (hasAntidote) {
+        const dripY = 82 + Math.floor((t * 10) % 6);
+        pxSet(ctx, 9, dripY, '#bae6fd');
+      }
+      // IV Tubing curving to patient's right forearm (x: 54, y: 122)
+      for (let i = 0; i <= 36; i++) {
+        const tx = 10 + Math.round(i * 1.22);
+        const ty = 86 + Math.round(Math.sin((i / 36) * Math.PI * 0.5) * 36);
+        pxSet(ctx, tx, ty, '#38bdf8');
+      }
+      // IV Cannula Hub & Tegaderm dressing on Right Forearm
+      pxRect(ctx, 52, 120, 5, 4, '#e0f2fe');
+      pxRect(ctx, 53, 121, 3, 2, '#0284c7');
+
+      // Pulse Oximeter Sensor & Cable on Patient's Left Index Finger (x: 132, y: 152)
+      pxRect(ctx, 131 + armShakeX, 150 + armShakeY, 4, 4, '#334155');
+      pxSet(ctx, 132 + armShakeX, 151 + armShakeY, '#ef4444'); // Red SpO2 LED
+      for (let i = 0; i < 24; i++) {
+        pxSet(ctx, 135 + Math.round(i * 0.9), 152 + Math.round(i * 0.35), '#64748b');
+      }
+
+      // 4. HUMAN PATIENT ANATOMY (7.5-HEAD PROPORTIONED, SUPINE TOP-DOWN)
+      const cx = 90;
+
+      // Cast Drop Shadow beneath patient body
+      pxRect(ctx, 62, 58, 56, 198, '#172030');
+
+      // --- A. ARMS & HANDS (Proportionate reach to mid-thigh y: 158) ---
+      // Patient's Right Arm (Viewer Left, x ~ 52..64, y: 60..158)
+      drawArm(ctx, 'right', ramp, armShakeX, armShakeY, twitchR);
+      // Patient's Left Arm (Viewer Right, x ~ 116..128, y: 60..158)
+      drawArm(ctx, 'left', ramp, -armShakeX, armShakeY, twitchL);
+
+      // --- B. LOWER LEGS, KNEES, CALVES & FEET (y: 168..257) ---
+      drawLegsAndFeet(ctx, cx, ramp, twitchR, twitchL);
+
+      // --- C. NECK, CLAVICLES, CHEST & ABDOMEN (y: 47..134) ---
+      // Neck (y: 47..56)
+      for (let y = 47; y <= 56; y++) {
+        const hw = y < 52 ? 7 : 8 + (y - 52);
+        pxSpan(ctx, cx, y, hw + 1, ramp.outline);
+        pxSpan(ctx, cx, y, hw, ramp.shadow1);
+        pxSpan(ctx, cx, y, hw - 2, ramp.base);
+      }
+      // Sternocleidomastoid shading
+      pxRect(ctx, cx - 4, 49, 1, 6, ramp.shadow2);
+      pxRect(ctx, cx + 3, 49, 1, 6, ramp.shadow2);
+
+      // Shoulders & Upper Torso (y: 56..134)
+      for (let y = 56; y <= 134; y++) {
+        let hw = 24;
+        if (y < 62) {
+          hw = 15 + (y - 56) * 1.6; // Trapezius slope
+        } else if (y < 92) {
+          hw = 24 - Math.floor((y - 62) * 0.14) + chestExpand; // Ribcage & lats
+        } else if (y < 114) {
+          hw = 20 - Math.floor((y - 92) * 0.08); // Waist
+        } else {
+          hw = 19 + Math.floor((y - 114) * 0.12); // Iliac crest / hips
+        }
+
+        pxSpan(ctx, cx, y, hw + 1, ramp.outline);
+        pxSpan(ctx, cx, y, hw, ramp.shadow2);
+        pxSpan(ctx, cx, y, hw - 2, ramp.shadow1);
+        pxSpan(ctx, cx, y, hw - 4, ramp.base);
+      }
+
+      // Clavicles (Collarbones)
+      pxRect(ctx, cx - 17, 60, 12, 1, ramp.light);
+      pxRect(ctx, cx - 16, 61, 11, 1, ramp.shadow2);
+      pxRect(ctx, cx + 5, 60, 12, 1, ramp.light);
+      pxRect(ctx, cx + 5, 61, 11, 1, ramp.shadow2);
+      // Suprasternal notch
+      pxRect(ctx, cx - 2, 58, 4, 2, ramp.shadow2);
+
+      // Pectoral Muscles & Sternum Shading (Animated with Chest Expansion)
+      const pecY = 67 - chestExpand;
+      pxRect(ctx, cx - 17, pecY, 13, 12 + chestExpand, ramp.light);
+      pxRect(ctx, cx + 4, pecY, 13, 12 + chestExpand, ramp.light);
+      pxRect(ctx, cx - 17, pecY + 11 + chestExpand, 13, 2, ramp.shadow2);
+      pxRect(ctx, cx + 4, pecY + 11 + chestExpand, 13, 2, ramp.shadow2);
+      // Sternum midline
+      pxRect(ctx, cx - 1, 64, 2, 18, ramp.shadow1);
+      // Nipples (anatomical detail)
+      pxRect(ctx, cx - 13, pecY + 8, 2, 2, ramp.shadow2);
+      pxRect(ctx, cx + 11, pecY + 8, 2, 2, ramp.shadow2);
+
+      // Ribcage Serrations & Abdominal Rectus Contours
+      for (let ry = 84; ry <= 96; ry += 4) {
+        pxRect(ctx, cx - 16, ry, 4, 1, ramp.shadow2);
+        pxRect(ctx, cx + 12, ry, 4, 1, ramp.shadow2);
+      }
+      // Linea alba & rectus abdominis highlights
+      pxRect(ctx, cx - 8, 86, 6, 28, ramp.light);
+      pxRect(ctx, cx + 2, 86, 6, 28, ramp.light);
+      pxDither(ctx, cx - 8, 86, 16, 28, ramp.base);
+      // Umbilicus (Navel) at y: 116
+      pxRect(ctx, cx - 1, 115, 2, 3, ramp.shadow2);
+      pxSet(ctx, cx, 116, ramp.outline);
+
+      // 3-Lead ECG Electrodes & Colored Wires on Chest
+      drawECGElectrode(ctx, cx - 15, 64, '#f8fafc', '#ef4444'); // RA (White/Red)
+      drawECGElectrode(ctx, cx + 14, 64, '#1e293b', '#f59e0b'); // LA (Black/Amber)
+      drawECGElectrode(ctx, cx + 12, 102, '#ef4444', '#10b981'); // LL (Red/Green)
+
+      // --- D. HOSPITAL SHORTS & CRUMPLED TRAUMA BLANKET DRAPE (y: 130..176) ---
+      drawPelvisAndSheet(ctx, cx);
+
+      // --- E. HEAD & DETAILED FACIAL EXPRESSIONS (y: 16..48, 32px head height) ---
+      drawHeadAndFace(ctx, cx, ramp, v, t);
+
+      // --- F. DYNAMIC PATHOPHYSIOLOGY & INTERVENTION OVERLAYS ---
+      // 1. Diaphoresis (Animated Glistening Sweat Beads)
+      if (v.diaphoresis) {
+        const sweatPhase = Math.floor(t * 3) % 2;
+        const beads = [
+          [cx - 8, 25], [cx + 7, 26], [cx - 3, 23],
+          [cx - 12, 65], [cx + 11, 67], [cx - 6, 78], [cx + 6, 80],
+          [56, 88], [123, 90]
+        ];
+        beads.forEach(([bx, by], idx) => {
+          const dy = (idx + sweatPhase) % 2;
+          pxSet(ctx, bx, by + dy, '#38bdf8');
+          pxSet(ctx, bx, by + dy + 1, '#bae6fd');
+        });
+      }
+
+      // 2. Hyperthermia Heat Waves (> 38.8 C)
+      if (v.hyperthermia) {
+        const waveShift = Math.floor(t * 6) % 4;
+        const heatPositions = [[64, 24], [115, 24], [54, 66], [125, 66]];
+        heatPositions.forEach(([hx, hy]) => {
+          for (let i = 0; i < 6; i++) {
+            const wx = hx + Math.round(Math.sin((i + waveShift) * 1.2));
+            pxSet(ctx, wx, hy - i, i % 2 === 0 ? '#f43f5e' : '#fb923c');
+          }
+        });
+      }
+
+      // 3. Cholinergic Bronchorrhea / Lung Crackles Ripples
+      if (v.lungCrackles) {
+        const pulseR = Math.floor((t * 4) % 4);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cx - 13 - pulseR, 76 - pulseR, 6 + pulseR * 2, 6 + pulseR * 2);
+        ctx.strokeRect(cx + 7 - pulseR, 76 - pulseR, 6 + pulseR * 2, 6 + pulseR * 2);
+      }
+
+      // 4. Hyperactive Bowel Sound Waves
+      if (v.bowelWaves) {
+        const bShift = Math.floor(t * 5) % 4;
+        for (let bx = cx - 9; bx <= cx + 9; bx++) {
+          const by = 112 + Math.round(Math.sin((bx + bShift) * 0.8) * 1.5);
+          pxSet(ctx, bx, by, '#fbbf24');
+        }
+      }
+
+      // 5. Active Cooling Ice Packs Overlay
+      if (state.actionsTaken && state.actionsTaken.has('cooling')) {
+        // Ice packs on axillae & groin
+        pxRect(ctx, 64, 71, 5, 8, '#38bdf8');
+        pxRect(ctx, 65, 72, 3, 6, '#e0f2fe');
+        pxRect(ctx, 111, 71, 5, 8, '#38bdf8');
+        pxRect(ctx, 112, 72, 3, 6, '#e0f2fe');
+      }
+
+      // 6. Non-Rebreather Oxygen Mask Overlay
+      if (state.oxygenApplied) {
+        // Transparent cyan pixel mask over nose & mouth (y: 35..47)
+        pxRect(ctx, cx - 6, 36, 12, 10, 'rgba(56, 189, 248, 0.35)');
+        pxRect(ctx, cx - 5, 35, 10, 1, '#7dd3fc');
+        pxRect(ctx, cx - 5, 46, 10, 1, '#7dd3fc');
+        pxRect(ctx, cx - 6, 37, 1, 9, '#7dd3fc');
+        pxRect(ctx, cx + 5, 37, 1, 9, '#7dd3fc');
+        // Elastic strap & O2 supply tube
+        pxRect(ctx, cx - 12, 38, 6, 1, '#bae6fd');
+        pxRect(ctx, cx + 6, 38, 6, 1, '#bae6fd');
+        for (let i = 0; i < 22; i++) {
+          pxSet(ctx, cx + Math.round(i * 1.2), 47 + Math.round(Math.sin(i * 0.2) * 4), '#38bdf8');
+        }
+      }
+    }
+
+    function drawArm(ctx, side, ramp, sx, sy, twitch) {
+      const isRight = side === 'right'; // Viewer left
+      const dir = isRight ? -1 : 1;
+      const shoulderX = 90 + dir * 25;
+
+      // Upper arm (Deltoid to Elbow, y: 60..104)
+      for (let y = 60; y <= 104; y++) {
+        const progress = (y - 60) / 44;
+        const armCx = Math.round(shoulderX + dir * (progress * 8) + sx);
+        const hw = y < 74 ? 5 + twitch : 4;
+        pxSpan(ctx, armCx, y + sy, hw + 1, ramp.outline);
+        pxSpan(ctx, armCx, y + sy, hw, ramp.shadow1);
+        pxSpan(ctx, armCx - dir, y + sy, hw - 1, ramp.base);
+        if (y < 76) pxSet(ctx, armCx + dir * 2, y + sy, ramp.light); // Deltoid highlight
+      }
+
+      // Forearm (Elbow to Wrist, y: 105..142)
+      for (let y = 105; y <= 142; y++) {
+        const progress = (y - 105) / 37;
+        const armCx = Math.round(shoulderX + dir * (8 + progress * 5) + sx);
+        const hw = Math.max(3, Math.round(4 - progress * 1.2));
+        pxSpan(ctx, armCx, y + sy, hw + 1, ramp.outline);
+        pxSpan(ctx, armCx, y + sy, hw, ramp.shadow1);
+        pxSpan(ctx, armCx - dir, y + sy, hw - 1, ramp.base);
+      }
+
+      // Hand & Individual Fingers (y: 143..157)
+      const handCx = Math.round(shoulderX + dir * 13 + sx);
+      const hy = 143 + sy;
+      // Palm
+      pxRect(ctx, handCx - 3, hy, 7, 7, ramp.outline);
+      pxRect(ctx, handCx - 2, hy + 1, 5, 5, ramp.base);
+      // Thumb (pointing inward/anteriorly)
+      pxRect(ctx, handCx - dir * 4, hy + 2, 2, 4, ramp.outline);
+      pxSet(ctx, handCx - dir * 3, hy + 3, ramp.light);
+      // 4 Individual Fingers
+      const fingerOffsets = [-2, -1, 1, 2];
+      const fingerLengths = [5, 7, 6, 4];
+      fingerOffsets.forEach((fx, idx) => {
+        const fl = fingerLengths[idx];
+        pxRect(ctx, handCx + fx, hy + 6, 1, fl + 1, ramp.outline);
+        pxRect(ctx, handCx + fx, hy + 6, 1, fl, ramp.base);
+      });
+    }
+
+    function drawLegsAndFeet(ctx, cx, ramp, twitchR, twitchL) {
+      [-1, 1].forEach((dir, idx) => {
+        const twitch = idx === 0 ? twitchR : twitchL;
+        const legCx = cx + dir * 11;
+
+        // Thigh & Knee (y: 168..210)
+        for (let y = 168; y <= 210; y++) {
+          const progress = (y - 168) / 42;
+          const hw = Math.round(8 - progress * 2.5) + (y < 185 ? twitch : 0);
+          pxSpan(ctx, legCx, y, hw + 1, ramp.outline);
+          pxSpan(ctx, legCx, y, hw, ramp.shadow1);
+          pxSpan(ctx, legCx, y, hw - 2, ramp.base);
+          if (y >= 198 && y <= 207) {
+            // Patella (Kneecap) highlight
+            pxSpan(ctx, legCx, y, 2, ramp.light);
+          }
+        }
+
+        // Calf & Ankle (y: 211..246)
+        for (let y = 211; y <= 246; y++) {
+          const progress = (y - 211) / 35;
+          // Gastrocnemius muscle bulge around y: 220
+          const calfBulge = y < 226 ? Math.sin(((y - 211) / 15) * Math.PI) * 1.5 : 0;
+          const hw = Math.max(3, Math.round(5.5 - progress * 2.5 + calfBulge));
+          pxSpan(ctx, legCx, y, hw + 1, ramp.outline);
+          pxSpan(ctx, legCx, y, hw, ramp.shadow1);
+          pxSpan(ctx, legCx, y, hw - 1, ramp.base);
+          // Tibial crest highlight
+          pxSet(ctx, legCx, y, ramp.light);
+        }
+
+        // Foot & Toes (y: 247..257)
+        const footCx = legCx + dir * 1;
+        pxRect(ctx, footCx - 4, 247, 9, 10, ramp.outline);
+        pxRect(ctx, footCx - 3, 247, 7, 9, ramp.base);
+        pxRect(ctx, footCx - 2, 248, 5, 6, ramp.light);
+        // Individual Toes
+        for (let tx = -3; tx <= 3; tx += 2) {
+          pxSet(ctx, footCx + tx, 256, ramp.shadow2);
+        }
+      });
+    }
+
+    function drawPelvisAndSheet(ctx, cx) {
+      // Tactical Hospital Trauma Shorts (y: 131..169)
+      for (let y = 131; y <= 146; y++) {
+        pxSpan(ctx, cx, y, 20, '#0f172a');
+        pxSpan(ctx, cx, y, 19, '#1e3a5f');
+        pxSpan(ctx, cx, y, 16, '#254b7a');
+      }
+      // Shorts trouser legs (y: 147..169)
+      [-1, 1].forEach(dir => {
+        const legCx = cx + dir * 11;
+        for (let y = 147; y <= 169; y++) {
+          pxSpan(ctx, legCx, y, 10, '#0f172a');
+          pxSpan(ctx, legCx, y, 9, '#1e3a5f');
+          pxSpan(ctx, legCx, y, 6, '#254b7a');
+        }
+      });
+
+      // Crumpled Emergency Blanket / Sheet draped across mid-thighs (y: 152..182)
+      pxRect(ctx, 56, 152, 68, 30, '#0f172a');
+      pxRect(ctx, 57, 153, 66, 28, '#1e293b');
+      pxRect(ctx, 58, 154, 64, 25, '#334155');
+      // Natural diagonal blanket folds & highlights
+      for (let i = 0; i < 60; i++) {
+        const fy1 = 156 + Math.round(Math.sin(i * 0.14) * 2);
+        const fy2 = 166 + Math.round(Math.cos(i * 0.12) * 2);
+        const fy3 = 174 + Math.round(Math.sin(i * 0.16) * 1.5);
+        pxSet(ctx, 60 + i, fy1, '#64748b');
+        pxSet(ctx, 60 + i, fy1 + 1, '#1e293b');
+        pxSet(ctx, 60 + i, fy2, '#475569');
+        pxSet(ctx, 60 + i, fy3, '#1e293b');
+      }
+      pxDither(ctx, 58, 174, 64, 5, '#1e293b');
+    }
+
+    function drawHeadAndFace(ctx, cx, ramp, v, t) {
+      // Ears (y: 28..36)
+      pxRect(ctx, cx - 13, 28, 3, 8, ramp.outline);
+      pxRect(ctx, cx - 12, 29, 2, 6, ramp.shadow1);
+      pxRect(ctx, cx + 10, 28, 3, 8, ramp.outline);
+      pxRect(ctx, cx + 10, 29, 2, 6, ramp.shadow1);
+
+      // Cranium & Jawline Sculpt (y: 16..48 = 32px tall)
+      const headWidths = [
+        4, 7, 9, 10, 11, 11, 11, 11, // Forehead (16..23)
+        11, 11, 11, 11, 11, 11, 10, 10, // Temples & Zygoma (24..31)
+        10, 10, 9, 9, 8, 8, 7, 6,      // Cheeks & Mandible (32..39)
+        5, 4, 3                        // Chin (40..42) -> extended to 47 below
+      ];
+
+      for (let i = 0; i < 31; i++) {
+        const y = 16 + i;
+        let hw = 11;
+        if (i < 5) hw = 5 + i * 1.3;
+        else if (i < 18) hw = 11;
+        else hw = Math.max(3, Math.round(11 - (i - 18) * 0.65));
+
+        pxSpan(ctx, cx, y, hw + 1, ramp.outline);
+        pxSpan(ctx, cx, y, hw, ramp.shadow1);
+        pxSpan(ctx, cx, y, hw - 2, ramp.base);
+      }
+
+      // Forehead & Cheekbone Highlights
+      pxRect(ctx, cx - 6, 22, 12, 4, ramp.light);
+      pxRect(ctx, cx - 8, 31, 4, 4, ramp.light);
+      pxRect(ctx, cx + 4, 31, 4, 4, ramp.light);
+
+      // Hair (Natural tousled dark hair, y: 15..24)
+      pxRect(ctx, cx - 9, 15, 18, 4, '#0f172a');
+      pxRect(ctx, cx - 11, 18, 22, 4, '#1e293b');
+      pxRect(ctx, cx - 11, 22, 3, 5, '#1e293b');
+      pxRect(ctx, cx + 8, 22, 3, 5, '#1e293b');
+      // Hair highlights
+      pxRect(ctx, cx - 6, 17, 4, 1, '#334155');
+      pxRect(ctx, cx + 2, 17, 5, 1, '#334155');
+
+      // Eyebrows (Furrowed in distress)
+      pxRect(ctx, cx - 8, 26, 5, 1, '#0f172a');
+      pxSet(ctx, cx - 3, 27, '#0f172a');
+      pxRect(ctx, cx + 3, 26, 5, 1, '#0f172a');
+      pxSet(ctx, cx + 2, 27, '#0f172a');
+
+      // Eyes (y: 29..31)
+      if (v.eyesClosed) {
+        // Obtunded / Comatose closed eyelids
+        pxRect(ctx, cx - 8, 30, 5, 1, ramp.outline);
+        pxRect(ctx, cx + 3, 30, 5, 1, ramp.outline);
+      } else {
+        // Open eyes showing sclera + pupil size cue
+        pxRect(ctx, cx - 8, 29, 5, 2, '#f8fafc');
+        pxRect(ctx, cx + 3, 29, 5, 2, '#f8fafc');
+        if (v.pupilState === 'dilated') {
+          pxRect(ctx, cx - 7, 29, 3, 2, '#020617');
+          pxRect(ctx, cx + 4, 29, 3, 2, '#020617');
+        } else if (v.pupilState === 'pinpoint') {
+          pxRect(ctx, cx - 6, 29, 2, 2, '#78350f');
+          pxSet(ctx, cx - 6, 30, '#020617');
+          pxRect(ctx, cx + 4, 29, 2, 2, '#78350f');
+          pxSet(ctx, cx + 4, 30, '#020617');
+        } else {
+          pxRect(ctx, cx - 6, 29, 2, 2, '#020617');
+          pxRect(ctx, cx + 4, 29, 2, 2, '#020617');
+        }
+      }
+
+      // Lacrimation (Tears streaming down cheeks in Cholinergic)
+      if (v.lacrimation) {
+        const tearShift = Math.floor(t * 4) % 3;
+        pxSet(ctx, cx - 7, 32 + tearShift, '#38bdf8');
+        pxSet(ctx, cx - 7, 34 + tearShift, '#bae6fd');
+        pxSet(ctx, cx + 6, 32 + tearShift, '#38bdf8');
+        pxSet(ctx, cx + 6, 34 + tearShift, '#bae6fd');
+      }
+
+      // Nose bridge & nostrils (y: 30..36)
+      pxRect(ctx, cx - 1, 30, 2, 6, ramp.light);
+      pxSet(ctx, cx - 2, 36, ramp.shadow2);
+      pxSet(ctx, cx + 1, 36, ramp.shadow2);
+
+      // Mouth & Lips (y: 39..42)
+      pxRect(ctx, cx - 4, 39, 8, 3, ramp.lip);
+      pxRect(ctx, cx - 3, 40, 6, 1, '#450a0a'); // Open distressed mouth
+
+      // Cholinergic Frothy Salivation at Mouth Corners
+      if (v.salivation) {
+        const frothShift = Math.floor(t * 4) % 2;
+        pxRect(ctx, cx - 5, 40, 3, 3, '#f8fafc');
+        pxRect(ctx, cx + 2, 40, 4, 3, '#f8fafc');
+        pxSet(ctx, cx + 4, 43 + frothShift, '#bae6fd');
+        pxSet(ctx, cx + 5, 44 + frothShift, '#e0f2fe');
+      }
+    }
+
+    function drawECGElectrode(ctx, x, y, padColor, snapColor) {
+      pxRect(ctx, x - 1, y - 1, 4, 4, '#475569');
+      pxRect(ctx, x, y, 2, 2, padColor);
+      pxSet(ctx, x, y, snapColor);
+    }
+
+    // =========================================================================
+    // 5. 84 x 84 PIXEL ART PUPIL & PENLIGHT CLOSE-UP LENS
+    // =========================================================================
+    function renderPupilPixelCanvas(timeMs) {
+      const canvas = el.pupilCanvas;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const w = 84;
+      const h = 84;
+      const cx = 42;
+      const cy = 42;
+
+      // Background dark medical scope frame
+      pxRect(ctx, 0, 0, w, h, '#070b14');
+
+      // Determine current pupil radius in virtual pixels
+      const v = state.visual || DISASTER_CASES[0].visual;
+      const inspected = state.pupilInspected;
+      let targetPupilR = 7; // Default neutral before inspection
+      if (inspected) {
+        if (v.pupilState === 'pinpoint') targetPupilR = 2.5;
+        else if (v.pupilState === 'dilated') targetPupilR = 14.5;
+        else targetPupilR = 7.5;
+      }
+
+      // If penlight beam is sweeping and pupil is reactive, constrict dynamically
+      if (penlightBeamProgress >= 0 && penlightBeamProgress <= 1 && v.pupilReactive) {
+        const constrictFactor = Math.sin(penlightBeamProgress * Math.PI);
+        targetPupilR = Math.max(3.5, targetPupilR * (1 - 0.52 * constrictFactor));
+      }
+
+      // Draw Periorbital Skin around Eye Opening
+      pxRect(ctx, 4, 14, 76, 56, '#b87d5e');
+      pxDither(ctx, 4, 14, 76, 56, '#9e6548');
+
+      // Render Pixel Eye Opening (Almond shape)
+      for (let py = 18; py <= 66; py++) {
+        for (let px = 6; px <= 78; px++) {
+          const dx = (px - cx) / 35;
+          const dy = (py - cy) / 21;
+          const eyeCurve = dx * dx + dy * dy;
+
+          if (eyeCurve <= 1.0) {
+            // Inside Palpebral Fissure (Sclera, Iris, Pupil)
+            const distFromCenter = Math.hypot(px - cx, py - cy);
+
+            if (distFromCenter <= targetPupilR) {
+              // Deep Black Pupil
+              pxSet(ctx, px, py, '#020617');
+            } else if (distFromCenter <= 18) {
+              // Textured Radial-Striated Iris (Warm Hazel/Amber-Brown Ramp)
+              const angle = Math.atan2(py - cy, px - cx);
+              const striation = Math.sin(angle * 16 + distFromCenter * 0.6);
+              if (distFromCenter > 16.5) {
+                pxSet(ctx, px, py, '#291509'); // Limbal ring
+              } else if (striation > 0.35) {
+                pxSet(ctx, px, py, '#854d27');
+              } else if (striation < -0.35) {
+                pxSet(ctx, px, py, '#451a03');
+              } else {
+                pxSet(ctx, px, py, '#6b3e26');
+              }
+            } else {
+              // Shaded Sclera with subtle conjunctival vessels
+              if (eyeCurve > 0.84) {
+                pxSet(ctx, px, py, '#94a3b8'); // Upper/lower lid shadow on sclera
+              } else if ((py === 41 || py === 44) && (px < 18 || px > 66) && (px % 2 === 0)) {
+                pxSet(ctx, px, py, '#ef4444'); // Fine scleral blood vessel
+              } else {
+                pxSet(ctx, px, py, '#f1f5f9');
+              }
+            }
+
+            // Corneal Specular Catchlight
+            if ((px >= 34 && px <= 37 && py >= 33 && py <= 35) || (px === 48 && py === 48)) {
+              pxSet(ctx, px, py, '#ffffff');
+            }
+          } else if (eyeCurve <= 1.14) {
+            // Eyelid Margin & Eyelashes
+            pxSet(ctx, px, py, '#1e1b18');
+            if (py < cy && px % 4 === 0) {
+              pxSet(ctx, px, py - 1, '#0f172a');
+              pxSet(ctx, px + 1, py - 2, '#0f172a');
+            }
+          }
+        }
+      }
+
+      // Penlight Beam Sweep Effect
+      if (penlightBeamProgress >= 0 && penlightBeamProgress <= 1) {
+        const beamX = Math.round(10 + penlightBeamProgress * 64);
+        ctx.fillStyle = 'rgba(254, 243, 199, 0.36)';
+        ctx.fillRect(beamX - 8, 16, 16, 52);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.fillRect(beamX - 2, 20, 4, 44);
+      }
+
+      // Bottom Millimeter Calibration Scale Bar (2mm - 8mm)
+      pxRect(ctx, 10, 74, 64, 1, '#38bdf8');
+      [14, 28, 42, 56, 70].forEach(tickX => {
+        pxRect(ctx, tickX, 72, 1, 4, '#38bdf8');
+      });
+    }
+
+    // =========================================================================
+    // 6. MAIN ANIMATION LOOP (SYNCING PATIENT CANVAS & PUPIL LENS)
+    // =========================================================================
+    let lastAnimTime = 0;
+    function animationLoop(timestamp) {
+      if (penlightBeamProgress >= 0) {
+        const dt = (timestamp - lastAnimTime) / 1000;
+        penlightBeamProgress += dt * 1.45;
+        if (penlightBeamProgress > 1) {
+          penlightBeamProgress = -1;
+        }
+      }
+      lastAnimTime = timestamp;
+
+      renderPatientPixelCanvas(timestamp);
+      renderPupilPixelCanvas(timestamp);
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    // =========================================================================
+    // 7. CASE MANAGEMENT, MYSTERY MODE & UI UPDATES
+    // =========================================================================
+    function updateModeUI() {
+      const c = DISASTER_CASES[currentCaseIdx];
+      if (isMysteryMode) {
+        el.modeMystery.className = 'px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500 text-slate-950 transition flex items-center gap-1';
+        el.modeTraining.className = 'px-2.5 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
+        el.scenarioBanner.textContent = c.mysteryScenario;
+        // Mask dropdown labels in Mystery Mode
+        Array.from(el.caseSelector.options).forEach((opt, i) => {
+          opt.textContent = `Kasus Bencana #${i + 1} (Mystery Triage)`;
+        });
+      } else {
+        el.modeTraining.className = 'px-2.5 py-1 rounded-md text-xs font-bold bg-sky-500 text-slate-950 transition';
+        el.modeMystery.className = 'px-2.5 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1';
+        el.scenarioBanner.textContent = c.scenario;
+        DISASTER_CASES.forEach((item, i) => {
+          el.caseSelector.options[i].textContent = item.title;
+        });
+      }
+    }
+
+    function loadCase(index) {
+      currentCaseIdx = index;
+      el.caseSelector.value = String(index);
+      const c = DISASTER_CASES[index];
+
+      state = {
+        caseData: c,
+        vitals: { ...c.initialVitals },
+        stability: 66,
+        decontaminated: !c.requiresDecon,
+        staffExposed: false,
+        oxygenApplied: false,
+        atropineDoses: 0,
+        actionsTaken: new Set(),
+        mistakes: [],
+        examsCompleted: new Set(),
+        labsOrdered: new Set(),
+        pupilInspected: false,
+        visual: { ...c.visual },
+        isCompleted: false
+      };
+
+      updateModeUI();
+      el.patientDemographics.textContent = c.demographics;
+      el.diagnosisSelect.value = '';
+      el.clinicalLog.innerHTML = '';
+      el.hotspotTooltip.classList.add('hidden');
+      el.debriefModal.classList.add('hidden');
+
+      // Reset Physical Exam Buttons
+      const placeholders = {
+        eyes: 'Ukur diameter pupil & lakrimasi',
+        mouth: 'Cek hipersalivasi, mukosa kering, sianosis',
+        lungs: 'Cek bronchorrhea, wheezing, atau bradipnea',
+        abdomen: 'Evaluasi peristaltik & retensi urin',
+        axilla: 'Bedakan diaforesis basah vs kulit kering',
+        limbs: 'Cek fasikulasi, tremor, klonus, atau flaksid'
+      };
+      document.querySelectorAll('.exam-btn').forEach(btn => {
+        btn.classList.remove('border-emerald-500/60', 'bg-emerald-950/20');
+        const check = btn.querySelector('.exam-check');
+        check.classList.remove('bg-emerald-500', 'border-emerald-500', 'text-slate-950', 'font-bold');
+        check.classList.add('border-slate-600', 'text-transparent');
+        const res = btn.querySelector('.exam-result');
+        res.textContent = placeholders[btn.dataset.exam];
+        res.classList.remove('text-slate-200');
+        res.classList.add('text-slate-400');
+      });
+      el.examProgressBadge.textContent = '0/6';
+
+      // Reset Lab Buttons
+      document.querySelectorAll('.lab-btn').forEach(btn => {
+        btn.classList.remove('border-emerald-500/60', 'bg-emerald-950/20');
+        const badge = btn.querySelector('.lab-status');
+        badge.textContent = 'ORDER';
+        badge.className = 'lab-status text-[10px] font-mono text-sky-400 px-1.5 py-0.5 rounded bg-sky-500/10';
+      });
+
+      // Reset Treatment Buttons
+      document.querySelectorAll('.action-btn').forEach(btn => {
+        btn.classList.remove('border-emerald-500', 'bg-emerald-950/40', 'border-rose-500', 'bg-rose-950/40');
+      });
+      el.atropineDoseCounter.classList.add('hidden');
+      el.atropineDoseCounter.textContent = 'Atropine: 0/3';
+
+      // Reset Pupil Badge
+      el.pupilMmBadge.textContent = 'Belum Diperiksa';
+      el.pupilMmBadge.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300';
+
+      updateDeconUI();
+      updateVisualTagsAndLegend();
+      updateVitalsUI();
+
+      addLog(`Pasien masuk Trauma Bay #01 (${isMysteryMode ? c.mysteryTitle : c.title}).`, 'info');
+      if (c.requiresDecon) {
+        addLog('PERINGATAN HAZMAT: Pasien memiliki kontaminan eksternal pada pakaian/kulit! Lakukan Hazmat Decon sebelum tindakan.', 'warn');
+      }
+    }
+
+    function addLog(message, type = 'info') {
+      const ts = new Date().toTimeString().split(' ')[0];
+      const div = document.createElement('div');
+      let cls = 'text-slate-300';
+      let tag = '[SYS]';
+      if (type === 'success') { cls = 'text-emerald-400'; tag = '[OK]'; }
+      else if (type === 'warn') { cls = 'text-amber-300'; tag = '[WARN]'; }
+      else if (type === 'danger') { cls = 'text-rose-400 font-bold'; tag = '[ALERT]'; }
+      else if (type === 'exam') { cls = 'text-sky-300'; tag = '[EXAM]'; }
+
+      div.className = `${cls} leading-snug`;
+      div.innerHTML = `<span class="text-slate-500">${ts}</span> <span class="font-bold">${tag}</span> ${message}`;
+      el.clinicalLog.appendChild(div);
+      el.clinicalLog.scrollTop = el.clinicalLog.scrollHeight;
+    }
+
+    function updateDeconUI() {
+      if (state.decontaminated) {
+        el.deconBadge.className = 'px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-2 transition-all bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
+        el.deconBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>HAZMAT: BERSIH / AMAN</span>`;
+      } else {
+        el.deconBadge.className = 'px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-2 transition-all bg-amber-500/15 border-amber-500/40 text-amber-300';
+        el.deconBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>HAZMAT: BELUM DECON</span>`;
+      }
+    }
+
+    function updateVisualTagsAndLegend() {
+      const v = state.visual;
+      el.legendSkin.textContent = v.legendSkin;
+      el.legendMoisture.textContent = v.legendMoisture;
+      el.legendMotor.textContent = v.legendMotor;
+
+      const tags = [];
+      if (v.skinType === 'flushed') tags.push('<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300">FLUSHED</span>');
+      if (v.skinType === 'cyanotic') tags.push('<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/20 border border-blue-500/40 text-blue-300">SIANOSIS</span>');
+      if (v.diaphoresis) tags.push('<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-300">DIAFORESIS</span>');
+      if (v.salivation) tags.push('<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-500/40 text-cyan-300">SLUDGE</span>');
+      if (v.hyperthermia) tags.push('<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300">HIPERTERMIA</span>');
+      if (tags.length === 0) {
+        tags.push('<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">STABIL</span>');
+      }
+      el.visualStateTags.innerHTML = tags.join('');
+    }
+
+    function updateVitalsUI() {
+      const vt = state.vitals;
+      el.vitalHr.textContent = Math.round(vt.hr);
+      el.vitalBp.textContent = `${Math.round(vt.sbp)}/${Math.round(vt.dbp)}`;
+      el.vitalRr.textContent = Math.round(vt.rr);
+      el.vitalSpo2.textContent = `${Math.round(vt.spo2)}%`;
+      el.vitalTemp.textContent = `${vt.temp.toFixed(1)}°`;
+
+      el.vitalHr.className = `font-mono font-extrabold text-base sm:text-lg leading-tight mt-0.5 ${vt.hr < 55 || vt.hr > 125 ? 'text-rose-400' : 'text-emerald-400'}`;
+      el.vitalBp.className = `font-mono font-extrabold text-xs sm:text-sm leading-tight mt-1 ${vt.sbp < 90 || vt.sbp > 165 ? 'text-rose-400' : 'text-sky-400'}`;
+      el.vitalRr.className = `font-mono font-extrabold text-base sm:text-lg leading-tight mt-0.5 ${vt.rr < 10 || vt.rr > 24 ? 'text-amber-400' : 'text-emerald-400'}`;
+      el.vitalSpo2.className = `font-mono font-extrabold text-base sm:text-lg leading-tight mt-0.5 ${vt.spo2 < 92 ? 'text-rose-400' : 'text-cyan-400'}`;
+      el.vitalTemp.className = `font-mono font-extrabold text-sm sm:text-base leading-tight mt-1 ${vt.temp >= 38.8 ? 'text-rose-400' : vt.temp < 36.0 ? 'text-sky-300' : 'text-emerald-400'}`;
+
+      if (vt.hr > 110) {
+        el.ecgRhythmLabel.textContent = 'SINUS TACHYCARDIA';
+        el.ecgRhythmLabel.className = 'font-mono text-[10px] text-amber-300 bg-amber-500/15 border border-amber-500/40 px-2 py-0.5 rounded';
+      } else if (vt.hr < 55) {
+        el.ecgRhythmLabel.textContent = 'SINUS BRADYCARDIA';
+        el.ecgRhythmLabel.className = 'font-mono text-[10px] text-rose-300 bg-rose-500/15 border border-rose-500/40 px-2 py-0.5 rounded';
+      } else {
+        el.ecgRhythmLabel.textContent = 'SINUS RHYTHM';
+        el.ecgRhythmLabel.className = 'font-mono text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded';
+      }
+
+      const stab = Math.max(5, Math.min(100, Math.round(state.stability)));
+      el.stabilityText.textContent = `${stab}%`;
+      el.stabilityBar.style.width = `${stab}%`;
+      el.stabilityBar.className = `h-full transition-all duration-500 ${stab >= 70 ? 'bg-emerald-500' : stab >= 40 ? 'bg-amber-500' : 'bg-rose-500'}`;
+      el.stabilityText.className = `font-mono font-extrabold ${stab >= 70 ? 'text-emerald-400' : stab >= 40 ? 'text-amber-400' : 'text-rose-400'}`;
+    }
+
+    // =========================================================================
+    // 8. EXAMS, HOTSPOTS, PENLIGHT & DIAGNOSTICS HANDLERS
+    // =========================================================================
+    function revealPupilLens() {
+      state.pupilInspected = true;
+      el.pupilMmBadge.textContent = state.visual.pupilSizeLabel;
+      el.pupilMmBadge.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-sky-300 font-bold';
+    }
+
+    function performPhysicalExam(examKey) {
+      const btn = document.querySelector(`.exam-btn[data-exam="${examKey}"]`);
+      if (!btn) return;
+      const finding = state.caseData.exams[examKey];
+      state.examsCompleted.add(examKey);
+
+      btn.classList.add('border-emerald-500/60', 'bg-emerald-950/20');
+      const check = btn.querySelector('.exam-check');
+      check.classList.remove('border-slate-600', 'text-transparent');
+      check.classList.add('bg-emerald-500', 'border-emerald-500', 'text-slate-950', 'font-bold');
+
+      const res = btn.querySelector('.exam-result');
+      res.textContent = finding;
+      res.classList.remove('text-slate-400');
+      res.classList.add('text-slate-200');
+
+      el.examProgressBadge.textContent = `${state.examsCompleted.size}/6`;
+      if (examKey === 'eyes') revealPupilLens();
+      addLog(finding, 'exam');
+    }
+
+    document.querySelectorAll('.exam-btn').forEach(btn => {
+      btn.addEventListener('click', () => performPhysicalExam(btn.dataset.exam));
+    });
+
+    const hotspotTitles = {
+      eyes: 'Kepala & Lensa Pupil',
+      mouth: 'Mulut & Jalan Napas',
+      lungs: 'Dada & Auskultasi Paru',
+      axilla: 'Aksila & Kelembapan Kulit',
+      abdomen: 'Abdomen & Bising Usus',
+      limbs: 'Ekstremitas & Refleks Motorik'
+    };
+
+    document.querySelectorAll('.hotspot-btn').forEach(hs => {
+      hs.addEventListener('click', () => {
+        const key = hs.dataset.hotspot;
+        performPhysicalExam(key);
+        el.tooltipTitle.textContent = hotspotTitles[key];
+        el.tooltipBody.textContent = state.caseData.hotspots[key];
+        el.hotspotTooltip.classList.remove('hidden');
+      });
+    });
+
+    el.tooltipClose.addEventListener('click', () => el.hotspotTooltip.classList.add('hidden'));
+
+    el.btnPenlight.addEventListener('click', () => {
+      if (!state.pupilInspected) revealPupilLens();
+      penlightBeamProgress = 0; // Triggers sweeping light beam in 84x84 canvas
+      const v = state.visual;
+      if (v.pupilReactive) {
+        addLog(`Penlight Test: Refleks cahaya (+), pupil mengecil cepat saat disorot (${v.pupilSizeLabel}).`, 'exam');
+      } else {
+        addLog(`Penlight Test: Refleks cahaya (-), pupil tetap terfiksasi (${v.pupilSizeLabel}).`, 'warn');
+      }
+    });
+
+    document.querySelectorAll('.lab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.lab;
+        const result = state.caseData.labs[key];
+        state.labsOrdered.add(key);
+
+        btn.classList.add('border-emerald-500/60', 'bg-emerald-950/20');
+        const badge = btn.querySelector('.lab-status');
+        badge.textContent = 'HASIL';
+        badge.className = 'lab-status text-[10px] font-mono text-emerald-300 px-1.5 py-0.5 rounded bg-emerald-500/20';
+
+        addLog(`Penunjang: ${result}`, 'exam');
+      });
+    });
+
+    // =========================================================================
+    // 9. RESUSCITATION & ANTIDOTE INTERVENTIONS
+    // =========================================================================
+    function handleTreatmentAction(action, btnEl) {
+      const c = state.caseData;
+      const vt = state.vitals;
+
+      // Secondary Exposure Check on Hazmat cases
+      if (c.requiresDecon && !state.decontaminated && action !== 'decon' && action !== 'oxygen') {
+        if (!state.staffExposed) {
+          state.staffExposed = true;
+          state.mistakes.push('Melakukan prosedur/injeksi sebelum Hazmat Decontamination pada pasien terkontaminasi.');
+        }
+        addLog('KONTAMINASI SEKUNDER! Staf medis terpapar bahan kimia dari kulit/pakaian pasien. Lakukan HAZMAT DECON segera!', 'danger');
+      }
+
+      state.actionsTaken.add(action);
+
+      switch (action) {
+        case 'decon':
+          if (state.decontaminated) {
+            addLog('Pasien sudah didekontaminasi.', 'info');
+            return;
+          }
+          state.decontaminated = true;
+          state.stability += 10;
+          updateDeconUI();
+          btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
+          addLog('Hazmat Decon selesai: Pakaian terkontaminasi dilepas & kulit dibilas bersih.', 'success');
+          break;
+
+        case 'oxygen':
+          state.oxygenApplied = true;
+          btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
+          if (c.id === 'methemoglobinemia') {
+            addLog('Oksigen 100% NRM terpasang, namun SpO₂ tetap tertahan di ~85% (Saturation Gap)! Berikan Methylene Blue.', 'warn');
+          } else if (c.id === 'cyanide') {
+            state.stability += 8;
+            addLog('Oksigen 100% diberikan. Sianida memblokir mitokondria — segera berikan Hydroxocobalamin!', 'warn');
+          } else if (c.id === 'opioid') {
+            vt.spo2 = Math.min(96, vt.spo2 + 14);
+            vt.hr = Math.min(72, vt.hr + 12);
+            state.stability += 12;
+            addLog('Ventilasi BVM O₂ 100% menaikkan SpO₂, namun depresi napas sentral membutuhkan Naloxone IV.', 'success');
+          } else {
+            vt.spo2 = Math.min(99, vt.spo2 + 6);
+            state.stability += 6;
+            addLog('Oksigen 100% diberikan untuk mendukung oksigenasi jaringan.', 'success');
+          }
+          break;
+
+        case 'atropine':
+          if (c.id === 'cholinergic') {
+            state.atropineDoses += 1;
+            el.atropineDoseCounter.classList.remove('hidden');
+            el.atropineDoseCounter.textContent = `Atropine: ${state.atropineDoses}/${c.requiredAtropineDoses}`;
+
+            vt.hr = Math.min(92, vt.hr + 16);
+            vt.sbp = Math.min(118, vt.sbp + 12);
+            vt.dbp = Math.min(76, vt.dbp + 8);
+            vt.spo2 = Math.min(97, vt.spo2 + 3);
+            state.stability += 10;
+
+            if (state.atropineDoses < c.requiredAtropineDoses) {
+              addLog(`Atropine IV Dosis #${state.atropineDoses}: HR naik ke ${Math.round(vt.hr)} bpm, namun bronchorrhea paru masih terdengar. Ulangi dosis Atropine!`, 'warn');
+            } else {
+              state.visual.lungCrackles = false;
+              state.visual.salivation = false;
+              state.visual.lacrimation = false;
+              state.visual.diaphoresis = false;
+              state.visual.pupilState = 'normal';
+              state.visual.pupilSizeLabel = '4.0 mm (Terkendali)';
+              state.visual.legendMoisture = 'Sekret Mengering';
+              if (state.pupilInspected) revealPupilLens();
+              btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
+              addLog(`Atropine IV Dosis #${state.atropineDoses}: ENDPOINT TERCAPAI! Paru mengering dari bronchorrhea dan hemodinamik stabil.`, 'success');
+            }
+          } else if (c.id === 'anticholinergic' || c.id === 'sympathomimetic') {
+            vt.hr += 24;
+            vt.temp += 0.6;
+            state.stability -= 18;
+            state.mistakes.push('Memberikan Atropine pada pasien takikardia/hipertermia.');
+            btnEl.classList.add('border-rose-500', 'bg-rose-950/40');
+            addLog(`KONTRAINDIKASI! Atropine memperburuk takikardia (${Math.round(vt.hr)} bpm) dan hipertermia!`, 'danger');
+          } else {
+            vt.hr += 14;
+            state.stability -= 5;
+            addLog('Atropine meningkatkan denyut jantung tanpa mengatasi etiologi utama.', 'warn');
+          }
+          break;
+
+        case 'pralidoxime':
+          if (c.id === 'cholinergic') {
+            state.visual.motorAnim = 'none';
+            state.visual.legendMotor = 'Fasikulasi Mereda';
+            state.visual.bowelWaves = false;
+            state.visual.skinType = 'normal';
+            state.visual.legendSkin = 'Perfusi Membaik';
+            vt.rr = 17;
+            state.stability += 15;
+            btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
+            addLog('Pralidoxime (2-PAM) IV diberikan: Mereaktivasi asetilkolinesterase nikotinik; fasikulasi & kelemahan otot pulih.', 'success');
+          } else {
+            state.stability -= 5;
+            addLog('Pralidoxime tidak diindikasikan pada keracunan non-organofosfat.', 'warn');
+          }
+          break;
+
+        case 'benzo':
+          if (c.id === 'anticholinergic' || c.id === 'sympathomimetic') {
+            vt.hr = Math.max(92, vt.hr - 32);
+            vt.sbp = Math.max(126, vt.sbp - 36);
+            vt.dbp = Math.max(80, vt.dbp - 18);
+            vt.rr = 17;
+            state.visual.motorAnim = 'none';
+            state.visual.legendMotor = 'Tenang / Terkontrol';
+            state.stability += 18;
+            btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
+            addLog('Benzodiazepine IV diberikan: Agitasi psikomotor terkendali dan badai otonom mereda.', 'success');
+          } else if (c.id === 'opioid') {
+            vt.rr = Math.max(3, vt.rr - 2);
+            state.stability -= 20;
+            state.mistakes.push('Memberikan Benzodiazepine pada depresi napas Opioid.');
+            btnEl.classList.add('border-rose-500', 'bg-rose-950/40');
+            addLog('BAHAYA! Benzodiazepine memperparah depresi napas pada keracunan Opioid!', 'danger');
+          } else {
+            state.stability += 4;
+            addLog('Benzodiazepine diberikan untuk proteksi kejang.', 'info');
+          }
+          break;
+
+        case 'physostigmine':
+          if (c.id === 'anticholinergic') {
+            state.visual.skinType = 'normal';
+            state.visual.hyperthermia = false;
+            state.visual.pupilState = 'normal';
+            state.visual.pupilSizeLabel = '4.0 mm (Normal)';
+            state.visual.motorAnim = 'none';
+            state.visual.legendSkin = 'Normal';
+            state.visual.legendMoisture = 'Normal';
+            state.visual.legendMotor = 'Sadar Penuh';
+            if (state.pupilInspected) revealPupilLens();
+            vt.hr = 86;
+            vt.temp = Math.min(vt.temp, 37.6);
+            state.stability += 22;
+            btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
+            addLog('Physostigmine IV diberikan perlahan: Delirium antikolinergik terbalikkan, kulit merah & kekeringan pulih.', 'success');
+          } else {
+            vt.hr = Math.max(32, vt.hr - 18);
+            state.stability -= 18;
+            state.mistakes.push('Memberikan Physostigmine pada kasus non-antikolinergik.');
+            btnEl.classList.add('border-rose-500', 'bg-rose-950/40');
+            addLog('KONTRAINDIKASI! Physostigmine memicu krisis kolinergik & bradikardia berat!', 'danger');
+          }
+          break;
+
+        case 'cooling':
+          if (vt.temp > 38.0) {
+            vt.temp = 37.1;
+            state.visual.hyperthermia = false;
+            state.visual.diaphoresis = false;
+            if (c.id === 'sympathomimetic') {
+              state.visual.skinType = 'normal';
+              state.visual.legendSkin = 'Normal';
+              state.visual.legendMoisture = 'Normal';
+            }
+            state.stability += 15;
+            btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
+            addLog('Active Cooling (kompres es aksila & evaporasi) menurunkan suhu inti menjadi 37.1°C.', 'success');
+          } else {
+            vt.temp = Math.max(34.5, vt.temp - 0.8);
+            state.stability -= 5;
+            addLog('Pasien tidak hipertermia; pendinginan berlebih berisiko hipotermia.', 'warn');
+          }
+          break;
+
+        case 'naloxone':
+          if (c.id === 'opioid') {
+            vt.rr = 15;
+            vt.hr = 78;
+            vt.sbp = 116;
+            vt.dbp = 74;
+            vt.spo2 = 98;
+            vt.temp = 36.6;
+            state.visual.eyesClosed = false;
+            state.visual.skinType = 'normal';
+            state.visual.pupilState = 'normal';
+            state.visual.pupilSizeLabel = '4.0 mm (Reaktif)';
+            state.visual.legendSkin = 'Merah Muda Normal';
+            state.visual.legendMotor = 'Sadar & Bernapas Spontan';
+            if (state.pupilInspected) revealPupilLens();
+            state.stability += 26;
+            btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
+            addLog('Naloxone IV diberikan: Depresi napas terbalikkan! Pasien bangun dan bernapas spontan (RR 15 x/mnt).', 'success');
+          } else {
+            state.stability -= 3;
+            addLog('Naloxone IV tidak memberikan efek klinis pada kasus non-opioid.', 'warn');
+          }
+          break;
+
+        case 'cyanokit':
+          if (c.id === 'cyanide') {
+            vt.hr = 86;
+            vt.sbp = 115;
+            vt.dbp = 72;
+            vt.rr = 16;
+            state.visual.eyesClosed = false;
+            state.visual.skinType = 'normal';
+            state.visual.pupilState = 'normal';
+            state.visual.pupilSizeLabel = '4.0 mm (Normal)';
+            state.visual.motorAnim = 'none';
+            state.visual.diaphoresis = false;
+            state.visual.legendSkin = 'Perfusi Pulih';
+            state.visual.legendMoisture = 'Normal';
+            state.visual.legendMotor = 'Sadar / Stabil';
+            if (state.pupilInspected) revealPupilLens();
+            state.stability += 28;
+            btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
+            addLog('Hydroxocobalamin (Cyanokit) 5g IV diberikan: Mengikat sianida menjadi sianokobalamin! Respirasi seluler pulih.', 'success');
+          } else {
+            state.stability -= 4;
+            addLog('Hydroxocobalamin bukan antidotum utama kasus ini.', 'warn');
+          }
+          break;
+
+        case 'methylene_blue':
+          if (c.id === 'methemoglobinemia') {
+            vt.spo2 = 98;
+            vt.hr = 82;
+            vt.sbp = 118;
+            vt.dbp = 76;
+            vt.rr = 16;
+            state.visual.skinType = 'normal';
+            state.visual.legendSkin = 'Merah Muda Normal';
+            state.visual.legendMotor = 'Sadar & Bugar';
+            state.stability += 28;
+            btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
+            addLog('Methylene Blue IV diberikan: Mereduksi Fe³⁺ menjadi Fe²⁺! Sianosis menghilang dan SpO₂ naik ke 98%.', 'success');
+          } else {
+            state.stability -= 6;
+            addLog('Methylene Blue tidak diindikasikan pada kasus ini.', 'warn');
+          }
+          break;
+
+        case 'beta_blocker':
+          if (c.id === 'sympathomimetic') {
+            vt.sbp += 22;
+            vt.dbp += 14;
+            state.stability -= 22;
+            state.mistakes.push('Memberikan Unopposed Beta-Blocker pada Sympathomimetic (memicu vasospasme alfa-adrenergik).');
+            btnEl.classList.add('border-rose-500', 'bg-rose-950/40');
+            addLog('BAHAYA VASOSPASME! Unopposed Beta-Blocker memblokir reseptor beta-2 vasodilator dan memperparah hipertensi/iskemia!', 'danger');
+          } else {
+            vt.hr = Math.max(40, vt.hr - 18);
+            state.stability -= 8;
+            addLog('Beta-blocker menurunkan denyut jantung tanpa mengatasi penyebab toksisitas.', 'warn');
+          }
+          break;
+      }
+
+      updateVisualTagsAndLegend();
+      updateVitalsUI();
+    }
+
+    document.querySelectorAll('.action-btn').forEach(btn => {
+      btn.addEventListener('click', () => handleTreatmentAction(btn.dataset.action, btn));
+    });
+
+    // =========================================================================
+    // 10. PHYSIOLOGICAL DETERIORATION TICKER & SCROLLING ECG MONITOR
+    // =========================================================================
+    function startSimulationLoop() {
+      if (simTimer) clearInterval(simTimer);
+      simTimer = setInterval(() => {
+        if (state.isCompleted) return;
+        const c = state.caseData;
+
+        const coreSolved = c.requiredActions.every(act => {
+          if (act === 'atropine') return state.atropineDoses >= c.requiredAtropineDoses;
+          return state.actionsTaken.has(act);
+        });
+
+        if (coreSolved) {
+          state.stability = Math.min(100, state.stability + 0.85);
+        } else {
+          state.stability = Math.max(6, state.stability - 0.6);
+          if (c.id === 'opioid' && !state.actionsTaken.has('naloxone') && !state.oxygenApplied) {
+            state.vitals.spo2 = Math.max(64, state.vitals.spo2 - 0.35);
+          }
+          if (c.id === 'cyanide' && !state.actionsTaken.has('cyanokit')) {
+            state.vitals.sbp = Math.max(56, state.vitals.sbp - 0.35);
+          }
+        }
+        updateVitalsUI();
+      }, 2000);
+    }
+
+    function startECGCanvas() {
+      const canvas = el.ecgCanvas;
+      const ctx = canvas.getContext('2d');
+      let x = 0;
+      let lastY = 38;
+      let phase = 0;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        ctx.fillStyle = '#05080f';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      function getECGSample(p) {
+        if (p > 0.12 && p < 0.20) return -5 * Math.sin(((p - 0.12) / 0.08) * Math.PI);
+        if (p >= 0.24 && p < 0.27) return 5 * Math.sin(((p - 0.24) / 0.03) * Math.PI);
+        if (p >= 0.27 && p < 0.32) return -27 * Math.sin(((p - 0.27) / 0.05) * Math.PI);
+        if (p >= 0.32 && p < 0.36) return 9 * Math.sin(((p - 0.32) / 0.04) * Math.PI);
+        if (p >= 0.46 && p < 0.60) return -7 * Math.sin(((p - 0.46) / 0.14) * Math.PI);
+        return (Math.random() - 0.5) * 0.7;
+      }
+
+      function renderECG() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const midY = h * 0.56;
+        const hr = Math.max(30, Math.min(180, state.vitals ? state.vitals.hr : 80));
+
+        ctx.fillStyle = '#05080f';
+        ctx.fillRect(x, 0, 14, h);
+
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.08)';
+        ctx.lineWidth = 1;
+        if (Math.floor(x) % 20 === 0) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+
+        const speed = 2.1;
+        const cyclesPerSec = hr / 60;
+        const phaseStep = (cyclesPerSec / 60) * 1.15;
+
+        const nextX = x + speed;
+        phase = (phase + phaseStep) % 1;
+        const nextY = midY + getECGSample(phase);
+
+        ctx.strokeStyle = hr > 120 || hr < 55 ? '#f59e0b' : '#10b981';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, lastY);
+        ctx.lineTo(nextX, nextY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#a7f3d0';
+        ctx.beginPath();
+        ctx.arc(nextX, nextY, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        x = nextX >= w ? 0 : nextX;
+        lastY = x === 0 ? midY : nextY;
+
+        requestAnimationFrame(renderECG);
+      }
+
+      renderECG();
+    }
+
+    // =========================================================================
+    // 11. CLINICAL EVALUATION & DEBRIEFING
+    // =========================================================================
+    el.btnEvaluateCase.addEventListener('click', () => {
+      state.isCompleted = true;
+      const c = state.caseData;
+      const userDx = el.diagnosisSelect.value;
+      const userDxText = userDx ? el.diagnosisSelect.options[el.diagnosisSelect.selectedIndex].text : 'Belum dipilih';
+
+      let score = 0;
+      const items = [];
+
+      // 1. Diagnosis Accuracy (40 pts)
+      if (userDx === c.trueDiagnosis) {
+        score += 40;
+        items.push(`<li class="text-emerald-400">✓ <strong>Diagnosis Akurat (+40):</strong> Berhasil mengidentifikasi ${c.trueDiagnosisLabel}.</li>`);
+      } else {
+        items.push(`<li class="text-rose-400">✕ <strong>Diagnosis Kurang Tepat (0):</strong> Pilihan Anda "${userDxText}".</li>`);
+      }
+
+      // 2. Hazmat Decontamination Safety (15 pts)
+      if (c.requiresDecon) {
+        if (state.decontaminated && !state.staffExposed) {
+          score += 15;
+          items.push(`<li class="text-emerald-400">✓ <strong>Keamanan Hazmat (+15):</strong> Dekontaminasi dilakukan sebelum tindakan invasif.</li>`);
+        } else if (state.decontaminated && state.staffExposed) {
+          score += 5;
+          items.push(`<li class="text-amber-300">⚠ <strong>Decon Terlambat (+5):</strong> Sempat terjadi kontaminasi sekunder staf medis.</li>`);
+        } else {
+          items.push(`<li class="text-rose-400">✕ <strong>Decon Terlewat (0):</strong> ${c.deconNote}</li>`);
+        }
+      } else {
+        score += 15;
+        items.push(`<li class="text-slate-300">✓ <strong>Protokol Staf (+15):</strong> Tidak memerlukan dekontaminasi eksternal.</li>`);
+      }
+
+      // 3. Life-Saving Antidotes & Interventions (45 pts)
+      const nonDeconReq = c.requiredActions.filter(a => a !== 'decon');
+      const ptsPerAct = Math.floor(45 / Math.max(1, nonDeconReq.length));
+      const names = {
+        oxygen: 'Oksigen 100% / BVM',
+        atropine: `Atropine Titrasi (${state.atropineDoses}/${c.requiredAtropineDoses} dosis)`,
+        pralidoxime: 'Pralidoxime (2-PAM) IV',
+        benzo: 'Benzodiazepine IV',
+        physostigmine: 'Physostigmine IV',
+        cooling: 'Active Cooling',
+        naloxone: 'Naloxone IV',
+        cyanokit: 'Hydroxocobalamin (Cyanokit)',
+        methylene_blue: 'Methylene Blue IV'
+      };
+
+      nonDeconReq.forEach(act => {
+        if (act === 'atropine') {
+          if (state.atropineDoses >= c.requiredAtropineDoses) {
+            score += ptsPerAct;
+            items.push(`<li class="text-emerald-400">✓ <strong>${names[act]} (+${ptsPerAct}):</strong> Titrasi mencapai endpoint paru bersih.</li>`);
+          } else if (state.atropineDoses > 0) {
+            const part = Math.floor(ptsPerAct / 2);
+            score += part;
+            items.push(`<li class="text-amber-300">⚠ <strong>${names[act]} (+${part}):</strong> Dosis kurang; bronchorrhea belum kering sepenuhnya.</li>`);
+          } else {
+            items.push(`<li class="text-rose-400">✕ <strong>Atropine Terlewat (0):</strong> Antidotum muskarinik wajib diberikan.</li>`);
+          }
+        } else if (state.actionsTaken.has(act)) {
+          score += ptsPerAct;
+          items.push(`<li class="text-emerald-400">✓ <strong>${names[act]} (+${ptsPerAct}):</strong> Diberikan tepat indikasi.</li>`);
+        } else {
+          items.push(`<li class="text-rose-400">✕ <strong>${names[act]} Terlewat (0):</strong> Intervensi kunci tidak dilakukan.</li>`);
+        }
+      });
+
+      state.mistakes.forEach(m => {
+        score = Math.max(0, score - 15);
+        items.push(`<li class="text-rose-400">⚠ <strong>Penalti Keselamatan (-15):</strong> ${m}</li>`);
+      });
+
+      score = Math.min(100, Math.max(0, score));
+
+      el.debriefTitle.textContent = c.title;
+      el.debriefScore.textContent = `${score}/100`;
+      el.debriefScore.className = `font-mono text-2xl font-extrabold ${score >= 80 ? 'text-emerald-400' : score >= 50 ? 'text-amber-400' : 'text-rose-400'}`;
+      el.debriefUserDx.textContent = userDxText;
+      el.debriefTrueDx.textContent = c.trueDiagnosisLabel;
+      el.debriefChecklist.innerHTML = items.join('');
+      el.debriefExplanation.textContent = c.explanation;
+
+      el.debriefModal.classList.remove('hidden');
+    });
+
+    // =========================================================================
+    // 12. NAVIGATION & BOOTSTRAP
+    // =========================================================================
+    el.modeTraining.addEventListener('click', () => {
+      isMysteryMode = false;
+      updateModeUI();
+      addLog('Mode beralih ke Training Mode (Judul skenario ditampilkan).', 'info');
+    });
+
+    el.modeMystery.addEventListener('click', () => {
+      isMysteryMode = true;
+      updateModeUI();
+      addLog('Mode beralih ke Mystery Triage (Blind Diagnosis aktif!).', 'warn');
+    });
+
+    el.caseSelector.addEventListener('change', (e) => loadCase(Number(e.target.value)));
+
+    el.btnRandomCase.addEventListener('click', () => {
+      let next = Math.floor(Math.random() * DISASTER_CASES.length);
+      if (next === currentCaseIdx) next = (next + 1) % DISASTER_CASES.length;
+      loadCase(next);
+    });
+
+    el.btnRetryCase.addEventListener('click', () => loadCase(currentCaseIdx));
+    el.btnNextCase.addEventListener('click', () => loadCase((currentCaseIdx + 1) % DISASTER_CASES.length));
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCase(0);
+      startSimulationLoop();
+      startECGCanvas();
+      requestAnimationFrame(animationLoop);
+    });
+  </script>
+</body>
+</html>
