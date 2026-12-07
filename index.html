@@ -41,20 +41,29 @@
             <span class="text-xs font-mono text-slate-500">v1.1</span>
           </div>
 
-          <!-- Title + Logo IREM & Prodi EM UI di samping (atau bawah pada layar HP) -->
+          <!-- Title + Logo IREM (Bulat Crop) & Prodi EM UI -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
             <h1 class="font-pixel text-2xl sm:text-3xl lg:text-4xl text-emerald-400 leading-relaxed">
               TOX-SIM
             </h1>
 
             <!-- Wadah Logo -->
-            <div class="inline-flex items-center gap-2.5 bg-white/95 px-3 py-2 rounded-xl shadow-md border border-slate-700/50 self-start sm:self-auto shrink-0">
-              <!-- Logo IREM -->
-              <img src="./logo_irem.png" alt="Logo IREM FKUI-RSCM" class="h-10 sm:h-11 w-auto object-contain rounded-full" />
-              <!-- Pemisah tipis -->
-              <div class="h-8 w-[1px] bg-slate-300"></div>
+            <div class="inline-flex items-center gap-3 self-start sm:self-auto shrink-0">
+              
+              <!-- Logo IREM: Crop Bulat Presisi -->
+              <div class="h-12 w-12 sm:h-14 sm:w-14 rounded-full overflow-hidden bg-white shadow-md border-2 border-slate-700/80 shrink-0 flex items-center justify-center">
+                <img src="./logoIREM.jpg" 
+                     alt="Logo IREM FKUI-RSCM" 
+                     class="w-full h-full object-cover scale-[1.35]" />
+              </div>
+
               <!-- Logo Prodi EM UI -->
-              <img src="./logo_prodi.png" alt="Logo Emergency Medicine UI" class="h-9 sm:h-10 w-auto object-contain" />
+              <div class="bg-white/95 px-2.5 py-1.5 rounded-xl shadow-md border border-slate-700/50 flex items-center">
+                <img src="./logoPRODI.jpg" 
+                     alt="Logo Emergency Medicine UI" 
+                     class="h-9 sm:h-10 w-auto object-contain" />
+              </div>
+
             </div>
           </div>
 
