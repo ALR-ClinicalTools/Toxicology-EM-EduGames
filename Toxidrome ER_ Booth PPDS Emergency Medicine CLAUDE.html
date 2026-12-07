@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toxidrome ER: Booth PPDS Emergency Medicine</title>
+<style>
+:root{--bg:#eef3f6;--pn:#fff;--tx:#14262e;--mu:#52666f;--ac:#07758b;--bd:#c6d6dd;--bad:#c4392f;--ok:#1f8a4c;--wr:#a8690f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b161b;--pn:#12252d;--tx:#e8f3f6;--mu:#9bb2bb;--ac:#4fd6ec;--bd:#2a4753;--bad:#ff8074;--ok:#62dc92;--wr:#f2b862}}
+:root[data-theme="dark"]{--bg:#0b161b;--pn:#12252d;--tx:#e8f3f6;--mu:#9bb2bb;--ac:#4fd6ec;--bd:#2a4753;--bad:#ff8074;--ok:#62dc92;--wr:#f2b862}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:18px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:14px}
+h1{font-size:30px;margin:0 0 4px;line-height:1.2}h2{font-size:21px;margin:0 0 8px}
+.pn{background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.mu{color:var(--mu)}.ok{color:var(--ok)}.bad{color:var(--bad)}.wr{color:var(--wr)}
+button{font:inherit;font-size:17px;color:var(--tx);background:var(--bg);border:2px solid var(--bd);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:48px}
+button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri{color:#06222a}}
+button.on{border-color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}button.x{border-color:var(--bad);color:var(--bad)}button.done{border-color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+canvas{image-rendering:pixelated;display:block}
+.intro{display:grid;grid-template-columns:minmax(0,230px) 1fr;gap:16px;align-items:start}
+@media(max-width:700px){.intro{grid-template-columns:1fr}.intro canvas{max-width:200px;margin:auto}}
+.intro canvas,.pt{width:100%;height:auto;border-radius:12px;background:#6f8794}
+.big{font-size:26px;font-weight:700}.kw{font-size:24px;font-weight:700;color:var(--ac);margin:2px 0 8px}
+.det p{margin:6px 0}.det b{color:var(--ac)}
+.app{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.app{grid-template-columns:1fr}}
+.scene{position:relative;background:radial-gradient(circle at 50% 30%,#1d3d49,#09151b);border-radius:18px;padding:8px}
+.mon{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:6px}
+.mon div{background:#0c1d24;border:1px solid #2a4753;border-radius:8px;padding:3px 2px;text-align:center;color:#8fe3f0;font-size:12px}
+.mon b{display:block;font-size:17px;color:#e8f3f6}.mon .ab b{color:#ff8a7c}
+.lup{position:absolute;left:10px;top:70px;width:96px;text-align:center;color:#cfe;font-size:11px}
+.lup canvas{width:96px;height:56px;border:2px solid #4fd6ec;border-radius:50%;background:#0c1d24}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.tray button{text-align:center;padding:8px 4px;font-size:15px}.tray span{display:block;font-size:26px}
+#log{margin:0;padding:0;list-style:none}#log li{padding:7px 0;border-bottom:1px solid var(--bd)}#log b{color:var(--ac)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body><div class="wrap">
+
+<section id="intro">
+ <div class="pn"><h1>Toxidrome ER</h1><div class="mu">Kenali “bahasa tubuh” keracunan sebelum memberi antidotum. Pilih satu toxidrome untuk dibaca, lalu mulai bermain.</div></div>
+ <div class="pn"><div class="row" id="tabs"></div>
+  <div class="intro" style="margin-top:14px"><canvas id="ic" width="90" height="170"></canvas><div class="det" id="det"></div></div></div>
+ <div class="pn"><h2>Pilih mode</h2><div class="row"><button class="pri" id="m1">Kasus berlabel: belajar mengenali</button><button class="pri" id="m2">Kasus misteri: tebak toxidrome</button></div>
+  <p class="mu" style="margin-bottom:0">Berlabel: nama toxidrome diberikan, cocokkan temuan, lalu pilih terapi. Misteri: periksa, tegakkan diagnosis, lalu terapi.</p></div>
+</section>
+
+<section id="game" hidden>
+ <div class="row" style="margin-bottom:10px"><button id="back">← Pengenalan</button><button id="nxt2">Kasus lain</button></div>
+ <div class="app"><div>
+  <div class="scene"><div class="mon" id="mon"></div>
+   <div class="lup"><canvas id="ec" width="48" height="28"></canvas><div id="el">Pupil: belum diperiksa</div></div>
+   <canvas id="pt" class="pt" width="90" height="170" aria-label="Pasien di tempat tidur"></canvas></div>
+  <div class="pn" style="margin-top:12px"><h2>Periksa pasien</h2><div class="row" id="zb"></div></div>
+ </div><div>
+  <div class="pn"><h2 id="ct"></h2><div id="vig"></div></div>
+  <div class="pn"><h2>Penunjang</h2><div class="row" id="tb"></div></div>
+  <div class="pn"><h2>Temuan</h2><ul id="log"></ul></div>
+  <div class="pn" id="dxp"><h2>Diagnosis toxidrome</h2><div class="row" id="dx"></div><div id="dxm" style="margin-top:8px"></div></div>
+  <div class="pn"><h2>Tray terapi dan antidotum</h2><div class="tray" id="tx"></div><div class="row" style="margin-top:10px"><button class="pri" id="go" disabled>Berikan terapi</button></div></div>
+  <div class="pn" id="res" hidden></div>
+ </div></div>
+</section></div>
+<script>
+const $=s=>document.querySelector(s),H=(e,h)=>e.innerHTML=h;
+const mix=(h,c,a)=>{const n=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return'#'+n.map((v,i)=>Math.round(v+(c[i]-v)*a).toString(16).padStart(2,'0')).join('')};
+const R=(c,x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x|0,y|0,w|0,h|0)};
+const E=(c,x,y,rx,ry,f)=>{c.fillStyle=f;for(let i=-ry;i<=ry;i++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-i*i/(ry*ry+.01))));c.fillRect(x-w,y+i,w*2+1,1)}};
+const SW=[[38,20],[52,19],[45,17],[35,30],[56,30],[44,50],[52,60],[38,66],[19,60],[72,64],[36,110],[53,125],[38,145],[52,140],[20,80],[70,82]];
+function draw(c,S,t,sp){
+ c.clearRect(0,0,90,170);R(c,2,0,86,170,'#6f8794');R(c,6,0,78,170,'#d8e6ec');R(c,8,0,74,170,'#e8f1f5');
+ const j=S.sh?(((t*16)|0)%2?1:-1)*S.sh:0,b=(Math.sin(t*6.283*S.rr/60)+1)/2,
+ sk=mix(mix(S.sk,[225,70,70],S.fl*.55),[130,145,190],S.cy*.22),dk=mix(sk,[70,35,35],.28),ol='#33242c',gw='#bcd6e6',gd='#8fb2c8',hr='#4e3a2c';
+ R(c,24,3,42,19,'#f7fafb');R(c,24,20,42,2,'#c3d3dc');
+ for(let i=0;i<2;i++){const x=32+i*15+(i?-j:j)+((S.mv=='twitch'&&((t*10+i*4|0)%6==0))?1:0);
+  R(c,x-1,92,13,73,ol);R(c,x,92,11,71,sk);R(c,x+8,92,3,71,dk);R(c,x-1,162,13,6,ol);R(c,x,163,11,4,sk)}
+ R(c,30+j,86,30,14,gw);R(c,30+j,98,30,2,gd);
+ for(let i=0;i<2;i++){const ax=i?66:15,ao=S.mv=='pick'&&i?Math.round(Math.sin(t*5)*4):0,aj=S.mv=='shake'?j*(i?-1:1):0;
+  R(c,ax-1+aj,46,10,48+ao,ol);R(c,ax+aj,47,8,46+ao,sk);R(c,ax+6+aj,47,2,46+ao,dk);E(c,ax+4+aj,96+ao,5,4,ol);E(c,ax+4+aj,96+ao,4,3,sk)}
+ R(c,26+j,44,38,47,ol);R(c,27+j,45,36,45+((b*1)|0),gw);R(c,27+j,45,3,45,gd);R(c,60+j,45,3,45,gd);R(c,36+j,53+((b*2)|0),18,1,gd);R(c,36+j,63+((b*2)|0),18,1,gd);
+ R(c,40+j,40,10,6,dk);R(c,41+j,45,8,3,sk);
+ E(c,45+j,24,13,15,hr);E(c,45+j,28,12,13,ol);E(c,45+j,28,11,12,sk);R(c,33+j,27,2,5,sk);R(c,56+j,27,2,5,sk);R(c,34+j,14,23,6,hr);
+ if(S.fl>.3){const ck=mix(sk,[240,50,70],.45);E(c,39+j,32,3,2,ck);E(c,51+j,32,3,2,ck)}
+ const ps=sp?S.p:'n';
+ [37,48].forEach(x=>{x+=j;R(c,x,22,6,1,hr);
+  if(S.eo){R(c,x,24,6,4,'#fff');R(c,x+1,24,4,4,'#6b4a2f');if(ps=='p')R(c,x+2,25,1,1,'#000');else if(ps=='n')R(c,x+2,25,2,2,'#000');else R(c,x+1,24,4,4,'#050505')}
+  else{R(c,x,25,6,1,dk);R(c,x,26,6,1,ol)}});
+ R(c,45+j,29,1,3,dk);
+ const lc=mix('#b8625e',[90,100,170],S.cy*.6);
+ if(S.sal){R(c,42+j,34,7,2,'#5a2a2e');for(let i=0;i<5;i++)R(c,41+j+i*2+(((t*3)|0)+i)%2,36+(i%2),2,1,'#f4fbff');R(c,50+j,36,1,3+((t*4)|0)%2,'#cfeeff')}
+ else R(c,42+j,34,7,1,lc);
+ if(S.sw)SW.forEach((p,i)=>{const k=(((t*4)|0)+i)%3;R(c,p[0]+j,p[1],1,2,['#c4ecff','#ffffff','#9ad4f0'][k])});
+}
+function eye(c,p){c.clearRect(0,0,48,28);E(c,24,14,22,12,'#33242c');E(c,24,14,21,11,'#f7f2ea');E(c,24,14,10,10,'#7a5233');E(c,24,14,8,8,'#6b4a2f');const r={p:1,n:4,d:8}[p];E(c,24,14,r,r,'#050505');R(c,20,9,3,2,'#fff');R(c,0,0,48,3,'rgba(51,36,44,.4)')}
+const N={symp:'Sympathomimetic',anti:'Anticholinergic',chol:'Cholinergic',opi:'Opioid',sed:'Sedative-hypnotic'};
+const IN={
+symp:{kw:'BASAH, CEPAT, GELISAH',a:'Denyut, tekanan darah, napas, dan suhu semuanya naik.',p:'Pupil melebar (midriasis).',s:'Kulit berkeringat. Pasien agitasi, paranoid, bisa kejang.',e:'Sabu, ekstasi, kokain, katinon, pseudoefedrin.',t:'Benzodiazepin dulu, lalu pendinginan. Waspada nyeri dada dan QRS lebar.',m:'Pengingat: HADES-RAT (Hipertensi, Agitasi, Diaforesis, Eyes dilated, Seizure, Rhabdo, Aritmia, Termia).'},
+anti:{kw:'KERING, MERAH, MENGIGAU',a:'Takikardia dan suhu tinggi. Bising usus hilang, buli penuh.',p:'Pupil melebar, pandangan kabur.',s:'Kulit merah dan kering. Delirium, halusinasi, tangan memetik-metik.',e:'Antihistamin, trihexyphenidyl, hioscin, TCA, tanaman Datura. Juga akibat atropin berlebih pada keracunan pestisida.',t:'Suportif, benzodiazepin, pendinginan, kateter urin. Fisostigmin hanya pada kasus murni terpilih.',m:'Pengingat: panas seperti kelinci, kering seperti tulang, merah seperti bit, buta seperti kelelawar, gila seperti pembuat topi.'},
+chol:{kw:'BASAH SEMUA, NADI LAMBAT',a:'Bradikardia, hipotensi, napas berat penuh sekret (bronkorea).',p:'Pupil sangat kecil (pinpoint).',s:'Air liur, air mata, keringat, diare, otot berkedut (fasikulasi).',e:'Pestisida organofosfat dan karbamat, agen saraf.',t:'APD dan dekontaminasi, atropin sampai sekret bronkus terkendali, dukung napas. Jangan menunda terapi demi hasil kolinesterase.',m:'Pengingat: DUMBELS dan “killer B”: bradikardia, bronkorea, bronkospasme.'},
+opi:{kw:'TIDUR, NAPAS JARANG, PINPOINT',a:'Napas sangat lambat dan dangkal, nadi lambat, tekanan darah rendah.',p:'Pupil pinpoint (bisa tertutup oleh koingesti).',s:'Penurunan kesadaran sampai koma, kulit dingin, bibir kebiruan.',e:'Heroin, morfin, fentanil, tramadol, metadon, kodein.',t:'Bantu napas dulu. Naloxone mulai dosis kecil, naikkan bertahap sampai napas adekuat.',m:'Triad: depresi SSP, depresi napas, miosis. Depresi napas adalah ciri utamanya.'},
+sed:{kw:'MENGANTUK, PELO, PUPIL NORMAL',a:'Napas pelan, nadi dan tekanan darah cenderung turun ringan.',p:'Pupil normal atau kecil, sering ada nistagmus.',s:'Bicara pelo, ataksia, otot lemas. Koma dalam jarang pada overdosis murni.',e:'Klonazepam, diazepam, alprazolam, barbiturat, GHB, alkohol.',t:'Terapi suportif dan jalan napas. Flumazenil umumnya dihindari. Selalu cek gula darah.',m:'Diagnosisnya klinis. Skrining urin sering tidak menolong.'}};
+const TX=[['atropin','💉','Atropin'],['apd','🚿','Dekontaminasi + APD'],['bvm','🫁','Oksigen / BVM'],['benzo','💊','Benzodiazepin'],['fisos','🧪','Fisostigmin'],['cool','❄️','Cooling aktif'],['kat','🚽','Kateter urin'],['nalox','🛡️','Naloxone'],['flum','🛑','Flumazenil'],['bb','💔','Beta-blocker'],['pam','🧬','Pralidoksim'],['iv','💧','Cairan IV'],['nahco3','🧂','Na-bikarbonat'],['nitrat','🫀','Nitrat'],['stopatr','⏸️','Tahan atropin']];
+const ZN=[['eye','Mata'],['skin','Kulit'],['mouth','Mulut'],['lung','Paru'],['abd','Abdomen'],['limb','Motorik'],['mental','Mental']];
+const TS=[['gds','Gula darah'],['ecg','EKG'],['tox','Urin toksikologi'],['che','Kolinesterase'],['asa','Parasetamol/salisilat']];
+const base={sw:0,sal:0,sh:0,mv:'',eo:1,cy:0,fl:0};
+const C=[
+{k:'symp',...base,vig:'Pria 26 tahun dibawa teman dari klub malam: gelisah, berkeringat, curiga ada yang mengejarnya.',v:[134,'168/102',24,39.0,97],sk:'#eab79b',fl:.5,sw:1,sh:1,mv:'shake',p:'d',rr:24,
+ z:{eye:'Midriasis 6–7 mm, reaktif.',skin:'Hangat, <b>diaforesis</b> profus.',mouth:'Mukosa lembap.',lung:'Vesikuler, takipnea.',abd:'Bising usus normal–meningkat. Buli tidak teraba.',limb:'Tremor halus, hiperrefleks, tanpa klonus.',mental:'Agitasi, paranoid, waham kejaran.'},
+ t:{gds:'98 mg/dL.',ecg:'Sinus takikardia 134, QRS 90 ms.',tox:'Amfetamin/metamfetamin <b>positif</b>.',che:'Normal.',asa:'Tidak terdeteksi.'},
+ req:['benzo','cool'],ok:['iv'],bad:['bb','fisos','atropin'],tip:'Sympathomimetic = “basah dan cepat”. Benzodiazepin diberikan segera untuk memotong sympathetic overdrive, menurunkan tekanan darah dan suhu, lalu pendinginan aktif. Hindari beta-blocker (α tak terlawan) dan antikolinergik.'},
+{k:'symp',...base,vig:'Pria 24 tahun setelah mengisap “tembakau sintetis” di pesta: nyeri dada, berdebar, gemetar hebat.',v:[152,'182/112',26,39.6,96],sk:'#eab79b',fl:.6,sw:1,sh:1.4,mv:'shake',p:'d',rr:26,
+ z:{eye:'Midriasis 7 mm.',skin:'Diaforesis, hangat.',mouth:'Lembap.',lung:'Takipnea, ronki basah basal ringan.',abd:'Bising usus meningkat.',limb:'Tremor kasar, hiperrefleks.',mental:'Agitasi berat, nyeri dada menjalar ke lengan kiri.'},
+ t:{gds:'102 mg/dL.',ecg:'Takikardia, <b>QRS 136 ms (&gt;120)</b>, terminal R di aVR.',tox:'Skrining standar negatif; katinon sering tidak terdeteksi.',che:'Normal.',asa:'Tidak terdeteksi.'},
+ req:['benzo','cool','nahco3'],ok:['nitrat','iv'],bad:['bb','fisos','atropin'],tip:'Takikardia dengan QRS >120 ms = tanda blokade kanal natrium (kokain, katinon): natrium bikarbonat 1–2 mEq/kgBB bolus, target pH 7,45–7,55. Nyeri dada dianggap ACS sampai terbukti bukan; benzodiazepin dan nitrat mengatasi vasospasme koroner.'},
+{k:'anti',...base,vig:'Perempuan 19 tahun ditemukan bingung, bicara ngawur, menggapai benda yang tidak ada, setelah menelan banyak tablet antialergi.',v:[138,'140/90',20,39.5,98],sk:'#eab79b',fl:.85,mv:'pick',p:'d',rr:20,
+ z:{eye:'Midriasis 7 mm, hampir tak reaktif.',skin:'<b>Merah dan kering</b>, hangat, tanpa keringat.',mouth:'Mukosa <b>sangat kering</b>.',lung:'Vesikuler.',abd:'Bising usus <b>hilang</b>. Buli teraba penuh.',limb:'Gerakan memetik (carphologia), tremor halus.',mental:'<b>Delirium</b> bergelombang, halusinasi visual.'},
+ t:{gds:'104 mg/dL.',ecg:'Sinus takikardia 138, <b>QRS 96 ms (&lt;100)</b>.',tox:'Skrining standar negatif.',che:'Normal.',asa:'Tidak terdeteksi.'},
+ req:['cool','benzo','kat'],ok:['fisos','iv'],bad:['atropin'],tip:'Anticholinergic = “kering”: kulit merah kering, bising usus hilang, retensi urin, delirium. Pembeda dari sympathomimetic: tidak berkeringat. Fisostigmin hanya bila murni antikolinergik (QRS normal, tanpa kejang atau koingesti TCA).'},
+{k:'anti',...base,vig:'Petani 45 tahun keracunan pestisida, sudah mendapat atropin dosis besar 3 jam lalu. Kini gelisah, mengigau, kulit panas. Awalnya basah dan miosis.',v:[128,'138/84',20,38.6,97],sk:'#eab79b',fl:.7,mv:'pick',p:'d',rr:20,
+ z:{eye:'Midriasis 6 mm (awalnya pinpoint).',skin:'<b>Merah dan kering</b>, tidak berkeringat lagi.',mouth:'Mukosa kering, tidak ada sekret.',lung:'Bersih, tidak ada bronkorea.',abd:'Bising usus menurun. Buli penuh.',limb:'Gerakan memetik, tanpa fasikulasi.',mental:'Delirium, agitasi.'},
+ t:{gds:'110 mg/dL.',ecg:'Sinus takikardia 128, QRS normal.',tox:'Negatif.',che:'Masih rendah (±35%), tidak menggambarkan status atropin.',asa:'Tidak terdeteksi.'},
+ req:['stopatr','cool','kat'],ok:['benzo','iv'],bad:['atropin','fisos'],tip:'Sindrom antimuskarinik pada keracunan organofosfat umumnya muncul akibat atropin berlebih, bukan racunnya. Pergeseran dari WET ke DRY berarti nilai ulang dosis atropin. Tujuan atropin adalah sekret bronkus terkendali, bukan kering total, pupil normal, atau nadi tertentu.'},
+{k:'chol',...base,vig:'Petani 45 tahun pingsan di sawah setelah menyemprot pestisida. Pakaian basah dan berbau kimia menyengat.',v:[42,'85/55',14,36.2,90],sk:'#e0c6b4',sw:1,sal:1,mv:'twitch',p:'p',cy:.3,rr:14,
+ z:{eye:'Miosis pinpoint 1–2 mm.',skin:'Dingin, <b>diaforesis</b>.',mouth:'<b>Hipersalivasi</b>, lakrimasi, rinorea.',lung:'<b>Bronkorea</b>: ronki basah luas dan mengi.',abd:'Bising usus <b>hiperaktif</b>, kram, diare.',limb:'<b>Fasikulasi</b> otot, kelemahan.',mental:'Konfusi, lemas, kesadaran menurun.'},
+ t:{gds:'112 mg/dL.',ecg:'Sinus bradikardia 42, AV blok derajat 1, QTc 480.',tox:'Negatif.',che:'Kolinesterase <b>turun (±18%)</b>.',asa:'Tidak terdeteksi.'},
+ req:['apd','atropin','bvm'],ok:['pam','benzo','iv'],bad:['fisos'],tip:'Lindungi tim dengan APD, lepas pakaian terkontaminasi dan cuci kulit. Atropin untuk sekret bronkus dan bronkospasme (tidak mereaktivasi AChE). Oksim dapat mereaktivasi enzim sebelum aging. Hasil kolinesterase tidak boleh menunda terapi.'},
+{k:'opi',...base,vig:'Pria 30 tahun ditemukan tidak sadar di toilet umum, bibir kebiruan, ada alat suntik di dekatnya.',v:[52,'96/58',5,35.8,82],sk:'#cfbab6',eo:0,p:'p',cy:1,rr:5,
+ z:{eye:'Miosis pinpoint, reaktif minimal.',skin:'Dingin, kering, sianosis perioral. Bekas tusukan jarum di lengan.',mouth:'Kering, tanpa sekret.',lung:'Napas <b>jarang dan dangkal</b>, suara napas menurun.',abd:'Bising usus menurun.',limb:'Flaksid, hiporefleks.',mental:'<b>Koma</b>, GCS 6.'},
+ t:{gds:'95 mg/dL.',ecg:'Sinus bradikardia 52, QRS normal.',tox:'Opiat positif. Fentanil, metadon, oksikodon sering tidak terdeteksi skrining standar.',che:'Normal.',asa:'Tidak terdeteksi (perlu bila sediaan kombinasi).'},
+ req:['bvm','nalox'],ok:['iv'],bad:['benzo','flum'],tip:'Diagnosis berdasar toxidrome dan respons naloxone, bukan hasil lab. Ventilasi dulu, naloxone mulai dosis kecil dan titrasi sampai napas adekuat. Durasi naloxone lebih pendek daripada banyak opioid: observasi, ulang dosis, atau infus. Benzodiazepin menambah depresi napas.'},
+{k:'sed',...base,vig:'Perempuan 35 tahun dengan insomnia ditemukan mengantuk berat dan bicara pelo. Strip klonazepam kosong di nakas.',v:[58,'100/60',10,35.9,91],sk:'#e4bba1',eo:0,p:'n',cy:.2,rr:10,
+ z:{eye:'Pupil 3–4 mm, <b>nistagmus</b> horizontal.',skin:'Normal, agak dingin.',mouth:'Normal.',lung:'Napas pelan, suara napas menurun ringan.',abd:'Bising usus menurun.',limb:'Hipotonia, hiporefleks, ataksia.',mental:'Stupor, bicara <b>pelo</b>, GCS 9.'},
+ t:{gds:'101 mg/dL. Selalu cek pada penurunan kesadaran.',ecg:'Sinus 58, QRS dan QTc normal.',tox:'Benzodiazepin <b>negatif</b>: klonazepam sering tidak terdeteksi skrining standar. Diagnosis tetap klinis.',che:'Normal.',asa:'Tidak terdeteksi.'},
+ req:['bvm'],ok:['iv'],bad:['flum','benzo'],tip:'Sedative-hypnotic adalah diagnosis klinis. Koma dalam atau instabilitas jantung-paru pada overdosis benzodiazepin murni jarang, jadi cari koingesti (opioid, etanol, barbiturat, TCA) dan penyebab metabolik. Flumazenil berisiko kejang dan withdrawal; umumnya dihindari.'}];
+let mode,cur,S,seen,tests,wrong,dxOK,sel,fin,last,sx,ctx=$('#pt').getContext('2d'),ictx=$('#ic').getContext('2d'),ectx=$('#ec').getContext('2d'),iS,intro=1;
+H($('#tabs'),Object.keys(N).map(k=>`<button data-i="${k}">${N[k]}</button>`).join(''));
+function showIntro(k){const d=IN[k];iS=C.find(c=>c.k==k);document.querySelectorAll('[data-i]').forEach(b=>b.classList.toggle('on',b.dataset.i==k));
+ H($('#det'),`<div class="big">${N[k]}</div><div class="kw">${d.kw}</div><p><b>Vital sign:</b> ${d.a}</p><p><b>Pupil:</b> ${d.p}</p><p><b>Kulit dan SSP:</b> ${d.s}</p><p><b>Penyebab:</b> ${d.e}</p><p><b>Terapi kunci:</b> ${d.t}</p><p class="mu">${d.m}</p>`)}
+function mon(v,rr){const sb=+v[1].split('/')[0],a=[v[0]<60||v[0]>100,sb<90||sb>140,rr<12||rr>20,v[3]>=38||v[3]<36,v[4]<94];
+ H($('#mon'),[['HR',v[0]],['TD',v[1]],['RR',rr],['T °C',v[3].toFixed(1)],['SpO₂',v[4]+'%']].map((x,i)=>`<div class="${a[i]?'ab':''}">${x[0]}<b>${x[1]}</b></div>`).join(''))}
+function load(){let n;do{n=C[Math.random()*C.length|0]}while(n==last);cur=last=n;S={...cur};seen=new Set;tests=new Set;wrong=0;dxOK=mode==1;sel=new Set;fin=0;sx=0;
+ mon(cur.v,cur.rr);eye(ectx,'n');$('#el').textContent='Pupil: belum diperiksa';
+ H($('#ct'),mode==1?'Kasus: '+N[cur.k]:'Kasus misteri');H($('#vig'),cur.vig);H($('#log'),'<li class="mu">Periksa pasien atau minta penunjang.</li>');H($('#dxm'),mode==1?'':'');$('#res').hidden=1;
+ $('#dxp').hidden=mode==1;
+ H($('#zb'),ZN.map(z=>`<button data-z="${z[0]}">${z[1]}</button>`).join(''));H($('#tb'),TS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join(''));
+ H($('#dx'),Object.keys(N).map(k=>`<button data-d="${k}">${N[k]}</button>`).join(''));
+ H($('#tx'),TX.map(t=>`<button data-x="${t[0]}" ${dxOK?'':'disabled'}><span>${t[1]}</span>${t[2]}</button>`).join(''));$('#go').disabled=!dxOK}
+function add(l,t){const u=$('#log');if(u.querySelector('.mu'))u.innerHTML='';u.insertAdjacentHTML('afterbegin',`<li><b>${l}</b>: ${t}</li>`)}
+function exam(k){if(seen.has(k)||fin)return;seen.add(k);$(`[data-z="${k}"]`).classList.add('done');add(ZN.find(z=>z[0]==k)[1],cur.z[k]);
+ if(k=='eye'){sx=1;eye(ectx,cur.p);$('#el').textContent='Pupil: '+{p:'pinpoint',n:'normal',d:'dilatasi'}[cur.p]}}
+function test(k){if(tests.has(k)||fin)return;tests.add(k);$(`[data-t="${k}"]`).classList.add('done');add(TS.find(t=>t[0]==k)[1],cur.t[k])}
+function dx(k){if(dxOK||fin)return;const b=$(`[data-d="${k}"]`);
+ if(k==cur.k){dxOK=1;b.classList.add('done');H($('#dxm'),`<span class="ok">Tepat: ${N[k]}.</span> Pilih terapi dari tray.`);document.querySelectorAll('[data-x]').forEach(x=>x.disabled=0);$('#go').disabled=0}
+ else{wrong++;b.classList.add('x');b.disabled=1;H($('#dxm'),'<span class="bad">Belum sesuai. Periksa lagi pupil, kulit, bising usus, dan tanda vital.</span>')}}
+function give(){fin=1;let bad=0,neu=0;const rows=[...sel].map(i=>{const n=TX.find(t=>t[0]==i)[2];
+ if(cur.bad.includes(i)){bad++;return`<li class="bad">✗ ${n}: berbahaya pada kasus ini</li>`}
+ if(cur.req.includes(i))return`<li class="ok">✓ ${n}</li>`;if(cur.ok.includes(i))return`<li class="ok">○ ${n}: boleh</li>`;neu++;return`<li class="wr">• ${n}: tidak diperlukan</li>`}).join('');
+ const ms=cur.req.filter(i=>!sel.has(i)),sc=Math.max(0,100-15*wrong-12*bad-10*ms.length-3*neu),good=!bad&&!ms.length;
+ if(good){mon([88,'122/78',16,37.0,98],16);S={...S,sk:'#e8c3a5',fl:0,sw:0,sal:0,sh:0,mv:'',eo:1,cy:0,rr:16,p:'n'}}
+ const r=$('#res');r.hidden=0;
+ H(r,`<div class="big ${good?'ok':'bad'}">${sc}/100</div><p>${good?'Pasien stabil.':'Pasien belum membaik.'} Toxidrome: <b>${N[cur.k]}</b>${wrong?` (salah tebak ${wrong}×)`:''}</p><ul>${rows||'<li class="mu">Tidak ada terapi dipilih.</li>'}${ms.length?`<li class="bad">Terlewat: ${ms.map(i=>TX.find(t=>t[0]==i)[2]).join(', ')}</li>`:''}</ul><p>${cur.tip}</p><p class="mu" style="font-size:14px">Sumber materi: kuliah Toksikologi PPDS EM FKUI (Rosen 10th, Tintinalli 9th, Goldfrank 11th).</p><button class="pri" id="nx">Kasus berikutnya</button>`);
+ $('#nx').onclick=()=>{load();scrollTo(0,0)};$('#go').disabled=1;document.querySelectorAll('[data-x]').forEach(x=>x.disabled=1);r.scrollIntoView({behavior:'smooth'})}
+function start(m){mode=m;intro=0;$('#intro').hidden=1;$('#game').hidden=0;load();scrollTo(0,0)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-z],[data-t],[data-d],[data-x],[data-i],#go,#m1,#m2,#back,#nxt2');if(!t)return;
+ if(t.dataset.i)showIntro(t.dataset.i);else if(t.id=='m1')start(1);else if(t.id=='m2')start(2);
+ else if(t.id=='back'){intro=1;$('#game').hidden=1;$('#intro').hidden=0}else if(t.id=='nxt2')load();
+ else if(t.dataset.z)exam(t.dataset.z);else if(t.dataset.t)test(t.dataset.t);else if(t.dataset.d)dx(t.dataset.d);
+ else if(t.dataset.x){if(fin)return;const i=t.dataset.x;sel.has(i)?sel.delete(i):sel.add(i);t.classList.toggle('on')}else if(t.id=='go')give()});
+$('#pt').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*90,y=(e.clientY-r.top)/r.height*170;
+ exam(y<21?'mental':y<31&&x>34&&x<56?'eye':y<42?'mouth':x<26||x>64?'skin':y<66?'lung':y<90?'abd':'limb')});
+showIntro('symp');
+setInterval(()=>{const t=Date.now()/1e3;if(intro)draw(ictx,iS,t,1);else draw(ctx,S,t,sx)},80);
+</script></body></html>
