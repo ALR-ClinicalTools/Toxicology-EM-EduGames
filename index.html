@@ -1,98 +1,261 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TOX-SIM | Disaster Toxicology Simulator</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-            pixel: ['"Press Start 2P"', 'monospace'],
-          }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOX-SIM | Disaster Toxicology Simulator</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-color: #ef4444;
+            --accent-hover: #dc2626;
+            --secondary-accent: #3b82f6;
         }
-      }
-    }
-  </script>
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 900%;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .subtitle {
+            color: var(--accent-color);
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 0 0 1rem 0;
+        }
+
+        .description {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .grid-full {
+                grid-column: span 2;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #334155;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: #475569;
+        }
+
+        .card-num {
+            color: var(--accent-color);
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .card h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.25rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .sim-section {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .sim-section h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+        }
+
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            margin-top: 1.5rem;
+        }
+
+        @media (min-width: 576px) {
+            .btn-container {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            text-align: center;
+            min-width: 180px;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: #334155;
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        .btn-alt {
+            background-color: transparent;
+            color: var(--secondary-accent);
+            border: 1px solid var(--secondary-accent);
+        }
+
+        .btn-alt:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: #475569;
+            color: #f8fafc;
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4rem;
+            border-top: 1px solid #334155;
+            padding-top: 1.5rem;
+        }
+    </style>
 </head>
-<body class="bg-slate-950 text-slate-200 min-h-screen flex flex-col justify-between selection:bg-emerald-500 selection:text-slate-950">
+<body>
 
-  <!-- Main Container -->
-  <main class="max-w-3xl mx-auto px-6 py-16 flex-grow flex flex-col justify-center">
-    
-    <!-- Badge / Header -->
-    <div class="mb-6 flex items-center gap-3">
-      <span class="px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-full">
-        ALR-ClinicalTools // EM EduGames
-      </span>
-      <span class="text-xs font-mono text-slate-500">v1.0</span>
+<div class="container">
+    <div class="header">
+        <div class="subtitle">ALR-ClinicalTools // EM EduGames v1.0</div>
+        <h1>TOX-SIM</h1>
+        <h2>Disaster Toxicology Triage & Resuscitation Simulator</h2>
+        <p class="description">
+            Simulasi klinis interaktif berbasis skenario kegawatdaruratan toksikologi dan bencana massal 
+            (<em>HAZMAT / Mass Casualty Incident</em>). Dirancang sebagai media pembelajaran pengambilan keputusan cepat di Instalasi Gawat Darurat (IGD).
+        </p>
     </div>
 
-    <!-- Title -->
-    <h1 class="font-pixel text-2xl sm:text-3xl text-emerald-400 leading-relaxed mb-4">
-      TOX-SIM
-    </h1>
-    <h2 class="text-xl sm:text-2xl font-bold text-white mb-6">
-      Disaster Toxicology Triage &amp; Resuscitation Simulator
-    </h2>
-
-    <!-- Short Description -->
-    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-6 mb-8 space-y-4 shadow-lg">
-      <p class="text-slate-300 leading-relaxed">
-        Simulasi klinis interaktif berbasis skenario kegawatdaruratan toksikologi dan bencana massal (<em>HAZMAT / Mass Casualty Incident</em>). Dirancang sebagai media pembelajaran pengambilan keputusan cepat di Instalasi Gawat Darurat (IGD).
-      </p>
-      
-      <div class="grid sm:grid-cols-3 gap-4 pt-2 border-t border-slate-800/80 text-sm">
-        <div>
-          <span class="font-mono text-emerald-400 font-bold block mb-1">01. Triase &amp; Dekontaminasi</span>
-          <span class="text-slate-400 text-xs">Identifikasi paparan zat berbahaya dan proteksi tim medis.</span>
+    <div class="grid">
+        <div class="card">
+            <div class="card-num">01</div>
+            <h3>Triase & Dekontaminasi</h3>
+            <p>Identifikasi paparan zat berbahaya dan proteksi tim medis.</p>
         </div>
-        <div>
-          <span class="font-mono text-amber-400 font-bold block mb-1">02. Pengenalan Toksidrom</span>
-          <span class="text-slate-400 text-xs">Analisis tanda vital, pupil, kulit, dan manifestasi klinis akut.</span>
+        
+        <div class="card">
+            <div class="card-num">02</div>
+            <h3>Pengenalan Toksidrom</h3>
+            <p>Analisis tanda vital, pupil, kulit, dan manifestasi klinis akut.</p>
         </div>
-        <div>
-          <span class="font-mono text-rose-400 font-bold block mb-1">03. Resusitasi &amp; Antidotum</span>
-          <span class="text-slate-400 text-xs">Stabilisasi ABCDE dan pemberian terapi spesifik tepat waktu.</span>
+        
+        <div class="card grid-full">
+            <div class="card-num">03</div>
+            <h3>Resusitasi & Antidotum</h3>
+            <p>Stabilisasi ABCDE dan pemberian terapi spesifik tepat waktu.</p>
         </div>
-      </div>
     </div>
 
-    <!-- Action Buttons -->
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-      <a href="./tox_sim_disaster_toxicology_simulatorGemini.html" 
-         class="inline-flex justify-center items-center gap-3 px-6 py-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg transition-all shadow-lg shadow-emerald-500/20 text-center">
-        <span>Mulai Simulasi</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-        </svg>
-      </a>
+    <div class="sim-section">
+        <h2>Pilih Modul Simulasi</h2>
+        <div class="btn-container">
+            <!-- Core Simulator (Gemini Core) -->
+            <a href="tox_sim_disaster_toxicology_simulatorGemini.html" class="btn btn-primary">Mulai Simulasi Utama</a>
+            
+            <!-- Alternative Version 1 -->
+            <div>
+                <a href="Toxidrome ER_ Booth PPDS Emergency Medicine CLAUDE.html" class="btn btn-alt">Toxidrome ER (Claude V1)</a>
+                <div class="badge">simplified alternative for demo</div>
+            </div>
 
-      <a href="https://github.com/ALR-ClinicalTools/Toxicology-EM-EduGames" 
-         target="_blank" 
-         rel="noopener noreferrer"
-         class="inline-flex justify-center items-center gap-2 px-5 py-4 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-mono text-sm rounded-lg transition-colors text-center">
-        <svg class="h-5 w-5 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-        <span>Source Code</span>
-      </a>
+            <!-- Alternative Version 2 -->
+            <div>
+                <a href="Toxidrome ER_ Booth PPDS Emergency Medicine CLAUDE V2.html" class="btn btn-alt">Toxidrome ER (Claude V2)</a>
+                <div class="badge">simplified alternative for demo</div>
+            </div>
+            
+            <!-- Source Code Link -->
+            <a href="https://github.com" class="btn btn-secondary">Source Code</a>
+        </div>
     </div>
 
-  </main>
-
-  <!-- Footer / Disclaimer -->
-  <footer class="border-t border-slate-900 py-6 px-6 text-center text-xs text-slate-500">
-    <p class="max-w-2xl mx-auto">
-      <strong>Disclaimer Edukasi:</strong> Perangkat lunak ini dibuat khusus untuk tujuan simulasi pendidikan medis dan tidak menggantikan protokol klinis resmi maupun keputusan dokter penanggung jawab pasien di dunia nyata.
-    </p>
-  </footer>
+    <div class="footer">
+        <p><strong>Disclaimer Edukasi:</strong> Perangkat lunak ini dibuat khusus untuk tujuan simulasi pendidikan medis dan tidak menggantikan protokol klinis resmi maupun keputusan dokter penanggung jawab pasien di dunia nyata.</p>
+    </div>
+</div>
 
 </body>
 </html>
