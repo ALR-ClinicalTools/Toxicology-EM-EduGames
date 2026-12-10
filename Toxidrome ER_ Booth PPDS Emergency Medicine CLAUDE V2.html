@@ -1,43 +1,45 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Toxidrome ER: Booth PPDS Emergency Medicine</title>
 <style>
-:root{--bg:#eef3f6;--pn:#fff;--tx:#14262e;--mu:#52666f;--ac:#07758b;--bd:#c6d6dd;--bad:#c4392f;--ok:#1f8a4c;--wr:#a8690f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b161b;--pn:#12252d;--tx:#e8f3f6;--mu:#9bb2bb;--ac:#4fd6ec;--bd:#2a4753;--bad:#ff8074;--ok:#62dc92;--wr:#f2b862}}
-:root[data-theme="dark"]{--bg:#0b161b;--pn:#12252d;--tx:#e8f3f6;--mu:#9bb2bb;--ac:#4fd6ec;--bd:#2a4753;--bad:#ff8074;--ok:#62dc92;--wr:#f2b862}
+:root{--bg:#0b1628;--pn:#122440;--tx:#e8f0fa;--mu:#9fb2c8;--ac:#5cc8ff;--bd:#27406a;--bad:#ff8074;--ok:#62dc92;--wr:#f2b862;--on:#06182a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="stone"]{--bg:#1a1b1e;--pn:#26282d;--tx:#ececec;--mu:#a6a8ad;--ac:#7fd6e6;--bd:#3f4248;--on:#0e1a1d}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:18px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
-.wrap{max-width:1080px;margin:0 auto;padding:14px}
-h1{font-size:30px;margin:0 0 4px;line-height:1.2}h2{font-size:21px;margin:0 0 8px}
-.pn{background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:8px 10px}
+h1{font-size:22px;margin:0 0 2px;line-height:1.2}h2{font-size:15px;margin:0 0 6px}
+.pn{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:8px}
 .mu{color:var(--mu)}.ok{color:var(--ok)}.bad{color:var(--bad)}.wr{color:var(--wr)}
-button{font:inherit;font-size:17px;color:var(--tx);background:var(--bg);border:2px solid var(--bd);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:48px}
+button{font:inherit;font-size:15px;color:var(--tx);background:var(--bg);border:2px solid var(--bd);border-radius:10px;padding:6px 10px;cursor:pointer;min-height:40px}
 button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.4;cursor:default}
 button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-button.pri{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri{color:#06222a}}
+button.pri{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
 button.on{border-color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}button.x{border-color:var(--bad);color:var(--bad)}button.done{border-color:var(--ok)}
-.row{display:flex;flex-wrap:wrap;gap:8px}
+.th{position:fixed;top:6px;right:6px;z-index:5;min-height:34px;padding:2px 10px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
 canvas{image-rendering:pixelated;display:block}
-.intro{display:grid;grid-template-columns:minmax(0,230px) 1fr;gap:16px;align-items:start}
-@media(max-width:700px){.intro{grid-template-columns:1fr}.intro canvas{max-width:200px;margin:auto}}
-.intro canvas,.pt{width:100%;height:auto;border-radius:12px;background:#6f8794}
-.big{font-size:26px;font-weight:700}.kw{font-size:24px;font-weight:700;color:var(--ac);margin:2px 0 8px}
-.det p{margin:6px 0}.det b{color:var(--ac)}
-.app{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
-@media(max-width:800px){.app{grid-template-columns:1fr}}
-.scene{position:relative;background:radial-gradient(circle at 50% 30%,#1d3d49,#09151b);border-radius:18px;padding:8px}
-.mon{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:6px}
-.mon div{background:#0c1d24;border:1px solid #2a4753;border-radius:8px;padding:3px 2px;text-align:center;color:#8fe3f0;font-size:12px}
-.mon b{display:block;font-size:17px;color:#e8f3f6}.mon .ab b{color:#ff8a7c}
-.lup{position:absolute;left:8px;top:136px;width:84px;text-align:center;color:#cfe;font-size:11px}
-.lup canvas{width:84px;height:49px;border:2px solid #4fd6ec;border-radius:50%;background:#0c1d24}
-.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
-.tray button{text-align:center;padding:8px 4px;font-size:15px}.tray span{display:block;font-size:26px}
-#log{margin:0;padding:0;list-style:none}#log li{padding:7px 0;border-bottom:1px solid var(--bd)}#log b{color:var(--ac)}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-</style></head><body><div class="wrap">
+.intro{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start}
+@media(max-width:600px){.intro{grid-template-columns:1fr}.intro canvas{max-width:150px;margin:auto}}
+.intro canvas,.pt{width:100%;height:auto;border-radius:10px;background:#6f8794}
+.big{font-size:24px;font-weight:700}.kw{font-size:21px;font-weight:700;color:var(--ac);margin:0 0 6px}
+.det{font-size:17px}.det p{margin:5px 0}.det b{color:var(--ac)}
+.app{display:grid;grid-template-columns:minmax(0,255px) minmax(0,1fr);gap:10px}
+@media(max-width:800px){.app{grid-template-columns:1fr}.scene{max-width:250px;margin:auto}.lup{top:100px;width:56px;font-size:9px}.lup canvas{width:56px;height:33px}}
+.scene{position:relative;background:#070d18;border:1px solid var(--bd);border-radius:14px;padding:6px}
+.mon{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:4px}
+.mon div{background:#0a1626;border:1px solid #27406a;border-radius:7px;padding:2px;text-align:center;color:#8fe3f0;font-size:11px}
+.mon b{display:block;font-size:15px;color:#e8f0fa}.mon .ab b{color:#ff8a7c}
+.lup{position:absolute;left:8px;top:112px;width:70px;text-align:center;color:#cfe;font-size:10px;line-height:1.2}
+.lup canvas{width:70px;height:41px;border:2px solid #5cc8ff;border-radius:50%;background:#0c1d24}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.tray button{text-align:center;padding:4px 2px;font-size:13px;line-height:1.2;min-height:56px}.tray span{display:block;font-size:19px}
+#log{margin:8px 0 0;padding:0;list-style:none;max-height:150px;overflow:auto}#log li{padding:5px 0;border-bottom:1px solid var(--bd)}#log b{color:var(--ac)}
+#res{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:12px;background:rgba(3,8,16,.72)}#res[hidden]{display:none}
+.card{background:var(--pn);border:1px solid var(--ac);border-radius:14px;padding:14px;max-width:560px;max-height:88vh;overflow:auto}
+.card ul{margin:6px 0;padding-left:20px}.card p{margin:6px 0}
+</style></head><body><button id="th" class="th">🎨 Tema</button><div class="wrap">
 
 <section id="intro">
  <div class="pn"><h1>Toxidrome ER</h1><div class="mu">Kenali “bahasa tubuh” keracunan sebelum memberi antidotum. Pilih satu toxidrome untuk dibaca, lalu mulai bermain.</div></div>
@@ -48,60 +50,61 @@ canvas{image-rendering:pixelated;display:block}
 </section>
 
 <section id="game" hidden>
- <div class="row" style="margin-bottom:10px"><button id="back">← Pengenalan</button><button id="nxt2">Kasus lain</button></div>
+ <div class="row" style="margin-bottom:8px"><button id="back">← Pengenalan</button><button id="nxt2">Kasus lain</button></div>
  <div class="app"><div>
-  <div class="scene"><div class="mon" id="mon"></div><canvas id="ecg" width="220" height="44" style="width:100%;height:44px;border-radius:8px;margin-bottom:6px"></canvas>
+  <div class="scene"><div class="mon" id="mon"></div><canvas id="ecg" width="220" height="44" style="width:100%;height:34px;border-radius:7px;margin-bottom:4px"></canvas>
    <div class="lup"><canvas id="ec" width="48" height="28"></canvas><div id="el">Pupil: belum diperiksa</div></div>
    <canvas id="pt" class="pt" width="120" height="190" aria-label="Pasien di tempat tidur"></canvas></div>
-  <div class="pn" style="margin-top:12px"><h2>Periksa pasien</h2><div class="row" id="zb"></div></div>
  </div><div>
   <div class="pn"><h2 id="ct"></h2><div id="vig"></div></div>
-  <div class="pn"><h2>Penunjang</h2><div class="row" id="tb"></div></div>
-  <div class="pn"><h2>Temuan</h2><ul id="log"></ul></div>
-  <div class="pn" id="dxp"><h2>Diagnosis toxidrome</h2><div class="row" id="dx"></div><div id="dxm" style="margin-top:8px"></div></div>
-  <div class="pn"><h2>Tray terapi dan antidotum</h2><div class="tray" id="tx"></div><div class="row" style="margin-top:10px"><button class="pri" id="go" disabled>Berikan terapi</button></div></div>
-  <div class="pn" id="res" hidden></div>
+  <div class="pn"><h2>Periksa pasien (tombol atau klik tubuh) dan penunjang</h2><div class="row" id="zb"></div><div class="row" id="tb" style="margin-top:6px"></div><ul id="log"></ul></div>
+  <div class="pn" id="dxp"><h2>Diagnosis toxidrome</h2><div class="row" id="dx"></div><div id="dxm" style="margin-top:6px"></div></div>
+  <div class="pn"><h2>Terapi dan antidotum</h2><div class="tray" id="tx"></div><div class="row" style="margin-top:8px"><button class="pri" id="go" disabled>Berikan terapi</button></div></div>
  </div></div>
+ <div id="res" hidden></div>
 </section></div>
 <script>
 const $=s=>document.querySelector(s),H=(e,h)=>e.innerHTML=h;
 const mix=(h,c,a)=>{const n=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return'#'+n.map((v,i)=>Math.round(v+(c[i]-v)*a).toString(16).padStart(2,'0')).join('')};
 const R=(c,x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x|0,y|0,w|0,h|0)};
 const E=(c,x,y,rx,ry,f)=>{c.fillStyle=f;for(let i=-ry;i<=ry;i++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-i*i/(ry*ry+.01))));c.fillRect(x-w,y+i,w*2+1,1)}};
-const HR='#4e3a2c',SW=[[44,14],[76,14],[38,30],[82,30],[54,76],[68,84],[48,98],[33,84],[88,86],[56,130],[66,140],[45,125],[78,128]];
+const HR='#4e3a2c',SW=[[52,19],[68,19],[47,31],[73,31],[52,70],[68,76],[48,92],[30,76],[90,78],[40,64],[80,64]];
 function Zz(c,x,y,s,f){R(c,x,y,s,1,f);for(let i=1;i<s-1;i++)R(c,x+s-1-i,y+i,1,1,f);R(c,x,y+s-1,s,1,f)}
 function draw(c,S,t,sp){
  c.clearRect(0,0,120,190);R(c,0,0,120,190,'#6f8794');R(c,6,0,108,190,'#d8e6ec');R(c,10,0,100,190,'#e9f2f6');
  const j=S.sh?(((t*16)|0)%2?1:-1)*S.sh:0,b=(Math.sin(t*6.283*S.rr/60)+1)/2,sk=mix(mix(S.sk,[225,70,70],S.fl*.55),[130,145,190],S.cy*.22),
  K={ol:mix(sk,[40,15,25],.7),s1:mix(sk,[120,50,50],.18),b:sk,l:mix(sk,[255,255,255],.28)},ol=K.ol,fv=S.v[3]>=38.5,cl=mix('#b8625e',[90,100,170],S.cy*.6),ps=sp?S.p:'n';
- E(c,60,16,34,14,'#c3d3dc');E(c,60,15,33,13,'#f7fafb');
- [50,70].forEach((x,i)=>{const f=S.mv=='clonus'?(((t*12+i*5)|0)%2)*3:0;E(c,x,183-f,7,6,ol);E(c,x,182-f,6,5,sk)});
- for(let y=114;y<178;y++){const o=S.mv=='twitch'&&(((t*9)|0)+y)%9==0?1:S.mv=='clonus'&&y>150?((t*12|0)%2)*2-1:0;R(c,35+o,y,50,1,ol);R(c,36+o,y,48,1,(y>>3)%2?'#8fd3d6':'#a6e0e2')}
- R(c,36,114,48,5,'#d6f1f2');R(c,36,177,48,1,ol);
- [29,83].forEach((ax,i)=>{const ao=S.mv=='pick'&&i?Math.round(Math.sin(t*5)*5):0;ax+=S.mv=='shake'?j*(i?-1:1):j;
-  R(c,ax-1,60,11,52+ao,ol);R(c,ax,61,9,50+ao,sk);R(c,ax+6,61,3,50+ao,K.s1);R(c,ax+1,61,2,44+ao,K.l);
-  R(c,ax-1,60,11,13,'#9fc3d9');R(c,ax,60,9,12,'#cfe3f0');R(c,ax,106+ao,9,2,'#fff');E(c,ax+4,116+ao,5,5,ol);E(c,ax+4,116+ao,4,4,sk);
-  if(!i){R(c,ax+1,114+ao,7,3,'#cfd8dc');R(c,ax+3,115+ao,3,1,((t*2)|0)%2?'#ff5a5a':'#ff9a9a')}
-  else{R(c,ax+2,96,5,3,'#fff');R(c,ax+4,96,102-ax-4,1,'#dff3fb')}});
- E(c,106,24,7,10,'#9fb8c6');E(c,106,25,6,9,'#c9e7f5');E(c,106,28,6,6,'#8ecae6');R(c,106,34,1,63,'#dff3fb');R(c,106,36+(((t*3)|0)%3)*4,1,2,'#fff');
- R(c,54+j,54,12,9,K.s1);R(c,39+j,60,42,53,ol);R(c,40+j,61,40,51,'#cfe3f0');R(c,40+j,61,4,51,'#a9c9dd');R(c,76+j,61,4,51,'#a9c9dd');
- for(let k=0;k<9;k++)R(c,48+j+(k%3)*12,70+((k/3)|0)*13,2,2,'#a9c9dd');
- R(c,56+j,60,8,3,sk);[[48,72],[72,72],[60,102]].forEach(p=>{E(c,p[0]+j,p[1]+((b)|0),3,3,'#fff');R(c,p[0]+j,p[1]+((b)|0),1,1,'#6b7280')});
- E(c,60+j,32,28,26,HR);E(c,34+j,39,3,4,sk);E(c,86+j,39,3,4,sk);
- E(c,60+j,37,26,22,K.ol);E(c,60+j,37,25,21,K.s1);E(c,59+j,36,23,19,K.b);E(c,50+j,28,8,5,K.l);
- E(c,60+j,17,26,9,HR);R(c,57+j,6,6,5,HR);R(c,50+j,12,10,2,'#6a5242');
+ E(c,60,14,32,12,'#c3d3dc');E(c,60,13,31,11,'#f7fafb');
+ [50,70].forEach((x,i)=>{const f=S.mv=='clonus'?(((t*12+i*5)|0)%2)*3:0;E(c,x,185-f,6,4,ol);E(c,x,184-f,5,3,sk)});
+ for(let y=108;y<178;y++){const w=y<112?21+(y-108):y<150?25:Math.round(25-(y-150)*.14),o=S.mv=='twitch'&&(((t*9)|0)+y)%9==0?1:S.mv=='clonus'&&y>150?((t*12|0)%2)*2-1:0;
+  R(c,59-w+o,y,2*w+2,1,ol);R(c,60-w+o,y,2*w,1,(y>>3)%2?'#8fd3d6':'#a6e0e2')}
+ R(c,38,108,44,5,'#d6f1f2');R(c,59,146,2,31,'#6fb9bd');E(c,48,136,7,3,'#c4eeef');E(c,72,136,7,3,'#c4eeef');
+ [50,70].forEach((x,i)=>{const f=S.mv=='clonus'?(((t*12+i*5)|0)%2)*3:0;E(c,x,176-f,7,5,ol);E(c,x,176-f,6,4,'#a6e0e2')});
+ [27,84].forEach((ax,i)=>{const ao=S.mv=='pick'&&i?Math.round(Math.sin(t*5)*5):0;ax+=S.mv=='shake'?j*(i?-1:1):j;
+  E(c,ax+4,60,5,5,ol);R(c,ax-1,60,11,48+ao,ol);R(c,ax,61,9,46+ao,sk);R(c,ax+6,61,3,46+ao,K.s1);R(c,ax+1,64,2,38+ao,K.l);E(c,ax+4,108+ao,5,4,ol);
+  E(c,ax+4,60,4,4,'#cfe3f0');R(c,ax,60,9,14,'#cfe3f0');R(c,ax,72,9,1,'#a9c9dd');R(c,ax,103+ao,9,2,'#fff');E(c,ax+4,111+ao,5,5,ol);E(c,ax+4,111+ao,4,4,sk);E(c,ax+3,110+ao,2,2,K.l);
+  if(!i){R(c,ax+1,109+ao,7,3,'#cfd8dc');R(c,ax+3,110+ao,3,1,((t*2)|0)%2?'#ff5a5a':'#ff9a9a')}
+  else{R(c,ax+2,92,5,3,'#fff');R(c,ax+4,94,102-ax-4,1,'#dff3fb')}});
+ E(c,106,24,7,10,'#9fb8c6');E(c,106,25,6,9,'#c9e7f5');E(c,106,28,6,6,'#8ecae6');R(c,106,34,1,61,'#dff3fb');R(c,106,36+(((t*3)|0)%3)*4,1,2,'#fff');
+ R(c,54+j,45,12,11,K.s1);
+ for(let y=54;y<112;y++){const hw=Math.round(y<62?17+(y-54)*1.1:y<80?26:26-(y-80)*.2),x=60+j-hw;R(c,x-1,y,2*hw+3,1,ol);R(c,x,y,2*hw+1,1,'#cfe3f0');R(c,x,y,3,1,'#a9c9dd');R(c,x+2*hw-2,y,3,1,'#a9c9dd')}
+ for(let k=0;k<9;k++)R(c,47+j+(k%3)*12,68+((k/3)|0)*14,2,2,'#a9c9dd');
+ R(c,57+j,54,6,3,sk);[[49,70],[71,70],[60,98]].forEach(p=>{E(c,p[0]+j,p[1]+((b)|0),3,3,'#fff');R(c,p[0]+j,p[1]+((b)|0),1,1,'#6b7280')});
+ E(c,60+j,28,23,21,HR);E(c,39+j,32,3,4,sk);E(c,81+j,32,3,4,sk);
+ E(c,60+j,31,20,18,K.ol);E(c,60+j,31,19,17,K.s1);E(c,59+j,30,18,15,K.b);E(c,52+j,22,6,4,K.l);
+ E(c,60+j,16,20,8,HR);R(c,57+j,6,5,4,HR);R(c,52+j,11,8,2,'#6a5242');
  const wr=S.dz||fv?1:0;
- [48,72].forEach(x=>{x+=j;R(c,x-5,26-wr,9,1,HR);
-  if(S.eo){E(c,x,35,7,7,ol);E(c,x,35,6,6,'#fff');E(c,x,36,4,5,'#6b4a2f');if(ps=='p')R(c,x,36,1,1,'#000');else if(ps=='n')E(c,x,36,2,2,'#050505');else E(c,x,36,4,4,'#050505');R(c,x-3,32,2,2,'#fff');R(c,x+2,38,1,1,'#fff')}
-  else{R(c,x-5,35,10,1,ol);R(c,x-4,36,8,1,ol);R(c,x-5,32,10,3,K.s1)}});
- const bl=mix(sk,[255,80,110],.5);E(c,41+j,46,5,3,bl);E(c,79+j,46,5,3,bl);R(c,59+j,43,2,2,K.s1);
- if(S.sal||S.dz||(fv&&S.eo)){E(c,60+j,52,4,3,'#5a2a2e');R(c,58+j,53,4,1,'#e88')}else{R(c,56+j,51,8,1,cl);R(c,55+j,50,1,1,cl);R(c,64+j,50,1,1,cl)}
- if(S.sal){R(c,65+j,54,2,4+((t*3)|0)%2,'#cfeeff');for(let i=0;i<5;i++)E(c,55+j+i*3,56+(i%2)+(((t*3)|0)+i)%2,2,2,'#f4fbff');[43,77].forEach((x,i)=>R(c,x+j,41+(((t*4+i*3)|0)%6),1,2,'#bfe9ff'));R(c,59+j,45,1,3+((t*3)|0)%2,'#cfeeff')}
+ [52,68].forEach(x=>{x+=j;R(c,x-4,22-wr,8,1,HR);
+  if(S.eo){E(c,x,29,5,6,ol);E(c,x,29,4,5,'#fff');E(c,x,30,3,4,'#6b4a2f');if(ps=='p')R(c,x,30,1,1,'#000');else if(ps=='n')E(c,x,30,1,1,'#050505');else E(c,x,30,3,3,'#050505');R(c,x-2,27,2,2,'#fff');R(c,x+1,32,1,1,'#fff')}
+  else{R(c,x-4,29,8,1,ol);R(c,x-3,30,6,1,ol);R(c,x-4,26,8,3,K.s1)}});
+ const bl=mix(sk,[255,80,110],.5);E(c,46+j,37,4,2,bl);E(c,74+j,37,4,2,bl);R(c,59+j,35,2,2,K.s1);
+ if(S.sal||S.dz||(fv&&S.eo)){E(c,60+j,42,3,2,'#5a2a2e');R(c,59+j,43,3,1,'#e88')}else{R(c,56+j,41,8,1,cl);R(c,55+j,40,1,1,cl);R(c,64+j,40,1,1,cl)}
+ if(S.sal){R(c,63+j,44,2,4+((t*3)|0)%2,'#cfeeff');for(let i=0;i<5;i++)E(c,56+j+i*2,46+(i%2)+(((t*3)|0)+i)%2,1,1,'#f4fbff');[48,72].forEach((x,i)=>R(c,x+j,33+(((t*4+i*3)|0)%6),1,2,'#bfe9ff'));R(c,59+j,37,1,3+((t*3)|0)%2,'#cfeeff')}
  if(S.sw)SW.forEach((p,i)=>R(c,p[0]+j,p[1],1,2,['#c4ecff','#fff','#9ad4f0'][(((t*4)|0)+i)%3]));
- if(fv)[40,60,80].forEach((x,i)=>R(c,x+Math.round(Math.sin(t*5+i)*2),7-(((t*6+i*3)%8)|0),1,3,'#ff8f7c'));
- if(S.dz){const q=((t*3)|0)%2;[[22,12],[96,10]].forEach((p,i)=>{R(c,p[0],p[1]-1,1,3,'#ffd75a');R(c,p[0]-1,p[1],3,1,'#ffd75a');if((q+i)%2)R(c,p[0]-2,p[1]-2,1,1,'#fff')})}
- if(!S.eo){const k=((t*1.5)|0)%3;Zz(c,88,20,3,'#6b8cff');if(k>0)Zz(c,92,12,4,'#6b8cff');if(k>1)Zz(c,97,3,5,'#6b8cff')}
- if(S.sh)[[22,50],[98,56]].forEach(p=>R(c,p[0]+(((t*14)|0)%2),p[1],1,6,'#8fb2c8'));
+ if(fv)[46,60,74].forEach((x,i)=>R(c,x+Math.round(Math.sin(t*5+i)*2),5-(((t*5+i*3)%6)|0),1,3,'#ff8f7c'));
+ if(S.dz){const q=((t*3)|0)%2;[[30,12],[90,14]].forEach((p,i)=>{R(c,p[0],p[1]-1,1,3,'#ffd75a');R(c,p[0]-1,p[1],3,1,'#ffd75a');if((q+i)%2)R(c,p[0]-2,p[1]-2,1,1,'#fff')})}
+ if(!S.eo){const k=((t*1.5)|0)%3;Zz(c,84,22,3,'#6b8cff');if(k>0)Zz(c,89,14,4,'#6b8cff');if(k>1)Zz(c,95,5,5,'#6b8cff')}
+ if(S.sh)[[22,60],[98,66]].forEach(p=>R(c,p[0]+(((t*14)|0)%2),p[1],1,6,'#8fb2c8'));
 }
 function ecg(t){const c=$('#ecg').getContext('2d'),w=220,h=44,hr=S.v[0],cy=hr/20,q=S.qrs?.1:.035;R(c,0,0,w,h,'#071318');c.strokeStyle='#5fe39a';c.lineWidth=2;c.beginPath();
  for(let x=0;x<w;x++){const ph=(((x/w*cy-t*hr/60)%1)+1)%1;let y=0;
@@ -186,12 +189,12 @@ function dx(k){if(dxOK||fin)return;const b=$(`[data-d="${k}"]`);
  else{wrong++;b.classList.add('x');b.disabled=1;H($('#dxm'),'<span class="bad">Belum sesuai. Periksa lagi pupil, kulit, bising usus, dan tanda vital.</span>')}}
 function give(){fin=1;let bad=0,neu=0;const rows=[...sel].map(i=>{const n=TX.find(t=>t[0]==i)[2];
  if(cur.bad.includes(i)){bad++;return`<li class="bad">✗ ${n}: berbahaya pada kasus ini</li>`}
- if(cur.req.includes(i))return`<li class="ok">✓ ${n}</li>`;if(cur.ok.includes(i))return`<li class="ok">○ ${n}: boleh</li>`;neu++;return`<li class="wr">• ${n}: tidak diperlukan</li>`}).join('');
+ if(cur.req.includes(i))return`<li class="ok">✓ ${n}</li>`;if(cur.ok.includes(i))return`<li class="ok">○ ${n}: boleh</li>`;neu++;return`<li class="wr">${n}: tidak diperlukan</li>`}).join('');
  const ms=cur.req.filter(i=>!sel.has(i)),sc=Math.max(0,100-15*wrong-12*bad-10*ms.length-3*neu),good=!bad&&!ms.length;
  if(good){mon([88,'122/78',16,37.0,98],16);S={...S,sk:'#e8c3a5',fl:0,sw:0,sal:0,sh:0,mv:'',eo:1,cy:0,rr:16,p:'n',v:[88,'122/78',16,37.0,98],qrs:0,dz:0}}
  const r=$('#res');r.hidden=0;
- H(r,`<div class="big ${good?'ok':'bad'}">${sc}/100</div><p>${good?'Pasien stabil.':'Pasien belum membaik.'} Toxidrome: <b>${N[cur.k]}</b>${wrong?` (salah tebak ${wrong}×)`:''}</p><ul>${rows||'<li class="mu">Tidak ada terapi dipilih.</li>'}${ms.length?`<li class="bad">Terlewat: ${ms.map(i=>TX.find(t=>t[0]==i)[2]).join(', ')}</li>`:''}</ul><p>${cur.tip}</p><p class="mu" style="font-size:14px">Sumber materi: kuliah Toksikologi PPDS EM FKUI (Rosen 10th, Tintinalli 9th, Goldfrank 11th).</p><button class="pri" id="nx">Kasus berikutnya</button>`);
- $('#nx').onclick=()=>{load();scrollTo(0,0)};$('#go').disabled=1;document.querySelectorAll('[data-x]').forEach(x=>x.disabled=1);r.scrollIntoView({behavior:'smooth'})}
+ H(r,`<div class="card"><div class="big ${good?'ok':'bad'}">${sc}/100</div><p>${good?'Pasien stabil.':'Pasien belum membaik.'} Toxidrome: <b>${N[cur.k]}</b>${wrong?` (salah tebak ${wrong}×)`:''}</p><ul>${rows||'<li class="mu">Tidak ada terapi dipilih.</li>'}${ms.length?`<li class="bad">Terlewat: ${ms.map(i=>TX.find(t=>t[0]==i)[2]).join(', ')}</li>`:''}</ul><p>${cur.tip}</p><p class="mu" style="font-size:14px">Sumber materi: kuliah Toksikologi PPDS EM FKUI (Rosen 10th, Tintinalli 9th, Goldfrank 11th).</p><div class="row"><button class="pri" id="nx">Kasus berikutnya</button><button id="cl">Lihat pasien</button></div></div>`);
+ $('#nx').onclick=()=>{load();scrollTo(0,0)};$('#go').disabled=1;document.querySelectorAll('[data-x]').forEach(x=>x.disabled=1);$('#cl').onclick=()=>{r.hidden=1}}
 function start(m){mode=m;intro=0;$('#intro').hidden=1;$('#game').hidden=0;load();scrollTo(0,0)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-z],[data-t],[data-d],[data-x],[data-i],#go,#m1,#m2,#back,#nxt2');if(!t)return;
  if(t.dataset.i)showIntro(t.dataset.i);else if(t.id=='m1')start(1);else if(t.id=='m2')start(2);
@@ -199,7 +202,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-z],[data-t
  else if(t.dataset.z)exam(t.dataset.z);else if(t.dataset.t)test(t.dataset.t);else if(t.dataset.d)dx(t.dataset.d);
  else if(t.dataset.x){if(fin)return;const i=t.dataset.x;sel.has(i)?sel.delete(i):sel.add(i);t.classList.toggle('on')}else if(t.id=='go')give()});
 $('#pt').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*120,y=(e.clientY-r.top)/r.height*190;
- exam(y<26?'mental':y<43&&x>40&&x<80?'eye':y<60?'mouth':(x<40||x>80)&&y<120?'skin':y<86?'lung':y<112?'abd':'limb')});
+ exam(y<18?'mental':y<35&&x>44&&x<76?'eye':y<46?'mouth':(x<36||x>84)&&y<112?'skin':y<80?'lung':y<108?'abd':'limb')});
+function setTh(v){document.documentElement.dataset.theme=v;try{localStorage.setItem('tx-th',v)}catch(e){}}
+let th0='navy';try{th0=localStorage.getItem('tx-th')||'navy'}catch(e){}setTh(th0);
+$('#th').onclick=()=>setTh(document.documentElement.dataset.theme=='stone'?'navy':'stone');
 showIntro('symp');
 setInterval(()=>{const t=Date.now()/1e3;if(intro)draw(ictx,iS,t,1);else{draw(ctx,S,t,sx);ecg(t)}},80);
 </script></body></html>
+
+</body></html>
