@@ -455,7 +455,7 @@
 
           <button data-action="oxygen" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-cyan-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-cyan-400/60 text-left transition flex items-center gap-2">
             <span class="w-6 h-6 rounded bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">🫁</span>
-            <span class="font-semibold text-slate-200 leading-tight">O₂ 100% / BVM</span>
+            <span class="font-semibold text-slate-200 leading-tight">O₂ (NK / SM / NRM / BVM)</span>
           </button>
 
           <button data-action="atropine" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-emerald-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-emerald-400/60 text-left transition flex items-center gap-2">
@@ -509,6 +509,11 @@
               <span class="font-semibold text-slate-300 leading-tight">Propranolol IV (Unopposed Beta-Blocker)</span>
             </div>
             <span class="text-[10px] font-mono text-slate-500">ANTI-HTN</span>
+          </button>
+
+          <button data-action="observe" class="action-btn col-span-2 p-2 rounded-lg bg-[#0b0f17] hover:bg-sky-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-sky-400/60 text-left transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">⏱️</span>
+            <span class="font-semibold text-slate-200 leading-tight">Observasi &amp; Monitoring (beberapa jam)</span>
           </button>
         </div>
       </div>
@@ -928,13 +933,13 @@
       },
       {
         id: 'sedative',
-        title: 'Kasus 7: Sedative-Hypnotic Toxidrome (Benzodiazepine)',
+        title: 'Kasus 7: Sedative-Hypnotic Toxidrome (Benzodiazepine, Pengguna Kronik)',
         mysteryTitle: 'Pasien #G7 • IGD, Sulit Dibangunkan',
-        demographics: 'Pria Dewasa, 19 Thn • Diantar Keluarga',
-        scenario: 'Setelah bertengkar di rumah, pasien menelan obat tidur golongan benzodiazepine milik orang tuanya dengan maksud menyakiti diri. Sempat bicara pelo dan sempoyongan, lalu tertidur dan sulit dibangunkan. Di kotak obat yang sama ada obat lain yang belum diketahui.',
-        mysteryScenario: 'Laporan EMS: ditemukan di kamarnya setelah bertengkar dengan keluarga. Sempat bicara pelo dan sempoyongan, kini sulit dibangunkan. Ibunya mengatakan obat tidur milik orang tua berkurang; di kotak obat yang sama ada obat lain yang belum diketahui.',
+        demographics: 'Pria Dewasa, 34 Thn • Diantar Keluarga',
+        scenario: 'Pasien rutin kontrol di poli jiwa dan sudah bertahun-tahun minum benzodiazepine setiap hari. Setelah bertengkar di rumah, ia menelan obatnya sendiri jauh melebihi resep dengan maksud menyakiti diri. Sempat bicara pelo dan sempoyongan, kini sulit dibangunkan. Tidak ada obat lain yang diminum.',
+        mysteryScenario: 'Laporan EMS: pasien rutin kontrol poli jiwa, bertahun-tahun minum obat penenang setiap hari. Ditemukan di kamar setelah bertengkar dengan keluarga, di sampingnya strip kosong obatnya sendiri yang baru ditebus. Tidak ada obat lain yang hilang. Sempat pelo dan sempoyongan, kini sulit dibangunkan.',
         trueDiagnosis: 'sedative',
-        trueDiagnosisLabel: 'Sedative-Hypnotic Toxidrome (Overdosis Benzodiazepine)',
+        trueDiagnosisLabel: 'Sedative-Hypnotic Toxidrome (Overdosis Benzodiazepine pada Pengguna Kronik)',
         requiresDecon: false,
         deconNote: 'Ingesti oral; tidak perlu dekontaminasi eksternal.',
         initialVitals: { hr: 76, sbp: 108, dbp: 68, rr: 12, spo2: 93, temp: 36.4 },
@@ -977,10 +982,10 @@
           axilla: 'Hangat dan tidak kering.',
           limbs: 'Hipotonik, hiporefleks.'
         },
-        requiredActions: ['oxygen'],
+        requiredActions: ['oxygen', 'observe'],
         requiredAtropineDoses: 0,
         contraindicatedActions: ['flumazenil', 'benzo'],
-        explanation: 'Overdosis benzodiazepine tunggal per oral khasnya depresi SSP dengan tanda vital relatif normal. Depresi napas berat atau hipotensi harus memicu pencarian ko-ingestan (alkohol, opioid, barbiturat). Terapi utama suportif: airway dan posisi, O₂, monitor SpO₂ serta kapnografi, observasi serial. Flumazenil TIDAK rutin pada overdosis disengaja: dapat memicu kejang pada pengguna benzodiazepine kronik, riwayat kejang, atau ko-ingestan prokonvulsan seperti TCA, dan durasinya singkat sehingga dapat terjadi resedasi. Tempatnya terutama pada oversedasi iatrogenik pasien yang naif benzodiazepine. Periksa selalu kadar parasetamol, lalu asesmen psikiatri, pengawasan keamanan pasien, dan pengamanan obat di rumah sebelum pulang.'
+        explanation: 'POIN EDUKASI\n• Overdosis benzodiazepine tunggal: depresi SSP dengan tanda vital relatif normal. Depresi napas berat berarti cari ko-ingestan.\n• Terapi utama suportif: airway, O₂ sesuai kebutuhan (nasal kanul, sungkup, NRM, atau BVM), monitor SpO₂ dan kapnografi, observasi minimal 6 jam sampai sadar penuh.\n• Flumazenil TIDAK rutin. Pada pengguna kronik dapat mencetuskan withdrawal dan kejang. Hindari juga pada ko-ingestan prokonvulsan (TCA), epilepsi, atau dugaan peningkatan TIK. Durasinya singkat sehingga bisa resedasi.\n• Tempat flumazenil: rescue pada oversedasi iatrogenik pasien naif benzo (mis. sedasi prosedural), bukan reversal rutin.\n• Bila kejang: benzodiazepine, sering perlu dosis lebih besar. Refrakter: fenobarbital atau propofol dengan proteksi airway.\n• Periksa kadar parasetamol. Asesmen psikiatri dan pengamanan obat sebelum pulang.'
       }
     ];
 
@@ -1908,7 +1913,8 @@
         el.ecgRhythmLabel.className = 'font-mono text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded';
       }
 
-      const stab = Math.max(5, Math.min(100, Math.round(state.stability)));
+      if (state.dead) el.ecgRhythmLabel.textContent = 'ASYSTOLE';
+      const stab = state.dead ? 0 : Math.max(5, Math.min(100, Math.round(state.stability)));
       el.stabilityText.textContent = `${stab}%`;
       el.stabilityBar.style.width = `${stab}%`;
       el.stabilityBar.className = `h-full transition-all duration-500 ${stab >= 70 ? 'bg-emerald-500' : stab >= 40 ? 'bg-amber-500' : 'bg-rose-500'}`;
@@ -2003,6 +2009,11 @@
       const c = state.caseData;
       const vt = state.vitals;
 
+      if (state.dead) {
+        addLog('Pasien sudah meninggal. Buka evaluasi atau ulangi kasus.', 'danger');
+        return;
+      }
+
       // Secondary Exposure Check on Hazmat cases
       if (c.requiresDecon && !state.decontaminated && action !== 'decon' && action !== 'oxygen') {
         if (!state.staffExposed) {
@@ -2036,10 +2047,11 @@
           state.oxygenApplied = true;
           btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
           if (c.id === 'sedative') {
-            vt.spo2 = 98;
-            vt.rr = 14;
+            const seizing = state.flumazenilSeizure && !state.seizureControlled;
+            vt.spo2 = seizing ? 90 : 98;
+            if (!seizing) vt.rr = 14;
             state.stability += 15;
-            addLog('Airway diposisikan, O₂ diberikan: SpO₂ membaik. Lanjutkan monitor kapnografi dan observasi.', 'success');
+            addLog('Airway diposisikan, O₂ diberikan (NK, naik ke SM/NRM atau BVM sesuai kebutuhan). Lanjutkan monitor dan observasi.', 'success');
           } else if (c.id === 'methemoglobinemia') {
             addLog('Oksigen 100% NRM terpasang, namun SpO₂ tetap tertahan di ~85% (Saturation Gap)! Berikan Methylene Blue.', 'warn');
           } else if (c.id === 'cyanide') {
@@ -2116,13 +2128,20 @@
 
         case 'benzo':
           if (c.id === 'sedative') {
-            if (state.flumazenilSeizure) {
+            if (state.flumazenilSeizure && !state.seizureControlled) {
+              state.seizureControlled = true;
               vt.hr = 96;
-              vt.spo2 = 94;
+              vt.rr = 12;
+              vt.sbp = 118;
+              vt.dbp = 74;
+              vt.spo2 = state.oxygenApplied ? 96 : 90;
               state.visual.eyesClosed = true;
               state.visual.motorAnim = 'none';
-              state.visual.legendMotor = 'Kejang Berhenti, Somnolen';
-              addLog('Benzodiazepine IV: kejang berhenti (reseptor masih terantagonis, bisa perlu dosis ulang atau barbiturat).', 'warn');
+              state.visual.legendMotor = 'Tersedasi Kembali';
+              btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
+              addLog('Benzodiazepine IV dosis titrasi (lebih besar): kejang berhenti, pasien tersedasi kembali. Jaga airway dan observasi.', 'warn');
+            } else if (state.flumazenilSeizure) {
+              addLog('Kejang sudah terkendali. Sedasi tambahan berisiko, awasi airway.', 'warn');
             } else {
               state.mistakes.push('Memberikan Benzodiazepine pada overdosis sedative-hypnotic.');
               state.stability -= 15;
@@ -2203,21 +2222,53 @@
 
         case 'flumazenil':
           if (c.id === 'sedative') {
-            if (!state.flumazenilSeizure) {
-              state.flumazenilSeizure = true;
-              state.mistakes.push('Memberikan Flumazenil pada overdosis disengaja dengan ko-ingestan belum jelas (kejang).');
-              state.stability -= 20;
-              vt.hr = 128;
-              vt.spo2 = 86;
-              state.visual.eyesClosed = false;
-              state.visual.motorAnim = 'agitation';
-              state.visual.legendMotor = 'Kejang';
-            }
             btnEl.classList.add('border-rose-500', 'bg-rose-950/40');
-            addLog('BAHAYA! Pasien terbangun sesaat lalu KEJANG setelah Flumazenil. Amankan airway dan atasi kejang!', 'danger');
+            if (state.flumazenilSeizure) {
+              addLog('Flumazenil ulangan tidak membantu dan memperberat withdrawal.', 'danger');
+              break;
+            }
+            state.flumazenilSeizure = true;
+            state.seizureControlled = false;
+            state.seizureTicks = 0;
+            state.actionsTaken.delete('observe');
+            state.mistakes.push('Memberikan Flumazenil pada pengguna benzodiazepine kronik.');
+            state.stability -= 25;
+            vt.hr = 140;
+            vt.rr = 26;
+            vt.sbp = 158;
+            vt.dbp = 96;
+            vt.spo2 = 85;
+            state.visual.eyesClosed = false;
+            state.visual.motorAnim = 'agitation';
+            state.visual.legendMotor = 'KEJANG (Withdrawal)';
+            addLog('BAHAYA! Pasien terbangun sesaat lalu KEJANG: withdrawal benzodiazepine akibat Flumazenil. Hentikan kejang SEGERA!', 'danger');
           } else {
             state.stability -= 3;
             addLog('Flumazenil tidak memberikan efek klinis pada kasus ini.', 'warn');
+          }
+          break;
+
+        case 'observe':
+          if (c.id !== 'sedative') {
+            addLog('Observasi saja belum cukup pada pasien ini. Cari terapi spesifik.', 'warn');
+          } else if (state.flumazenilSeizure && !state.seizureControlled) {
+            state.actionsTaken.delete('observe');
+            addLog('Pasien masih KEJANG. Ini bukan waktunya observasi!', 'danger');
+          } else if (!state.oxygenApplied) {
+            state.actionsTaken.delete('observe');
+            addLog('SpO₂ belum aman. Amankan airway dan oksigenasi dulu, lalu observasi.', 'warn');
+          } else {
+            vt.hr = 80;
+            vt.rr = 16;
+            vt.sbp = 118;
+            vt.dbp = 74;
+            vt.spo2 = 99;
+            state.visual.eyesClosed = false;
+            state.visual.motorAnim = 'none';
+            state.visual.legendMotor = 'Bangun Spontan';
+            state.stability += 25;
+            btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
+            addLog('Setelah beberapa jam observasi (dipercepat), pasien bangun spontan dan napas adekuat. Lanjut asesmen psikiatri.', 'success');
           }
           break;
 
@@ -2316,11 +2367,38 @@
     // =========================================================================
     // 10. PHYSIOLOGICAL DETERIORATION TICKER & SCROLLING ECG MONITOR
     // =========================================================================
+    function patientDies() {
+      const dying = state;
+      state.dead = true;
+      state.stability = 0;
+      Object.assign(state.vitals, { hr: 0, sbp: 0, dbp: 0, rr: 0, spo2: 0 });
+      state.visual.skinType = 'cyanotic';
+      state.visual.eyesClosed = true;
+      state.visual.motorAnim = 'none';
+      state.visual.legendSkin = 'Sianosis';
+      state.visual.legendMotor = 'Meninggal';
+      updateVisualTagsAndLegend();
+      updateVitalsUI();
+      addLog('PASIEN MENINGGAL: status epileptikus tidak diterapi, hipoksia, henti jantung.', 'danger');
+      setTimeout(() => { if (state === dying && !state.isCompleted) el.btnEvaluateCase.click(); }, 2500);
+    }
+
     function startSimulationLoop() {
       if (simTimer) clearInterval(simTimer);
       simTimer = setInterval(() => {
         if (state.isCompleted) return;
         const c = state.caseData;
+
+        if (state.dead) return;
+        if (state.flumazenilSeizure && !state.seizureControlled) {
+          state.seizureTicks += 1;
+          state.vitals.spo2 = Math.max(60, state.vitals.spo2 - 1);
+          if (state.seizureTicks === 11) addLog('Status epileptikus berlanjut! SpO₂ terus turun.', 'danger');
+          if (state.seizureTicks >= 22) {
+            patientDies();
+            return;
+          }
+        }
 
         const coreSolved = c.requiredActions.every(act => {
           if (act === 'atropine') return state.atropineDoses >= c.requiredAtropineDoses;
@@ -2393,7 +2471,7 @@
 
         const nextX = x + speed;
         phase = (phase + phaseStep) % 1;
-        const nextY = midY + getECGSample(phase);
+        const nextY = state.dead ? midY : midY + getECGSample(phase);
 
         ctx.strokeStyle = hr > 120 || hr < 55 ? '#f59e0b' : '#10b981';
         ctx.lineWidth = 2;
@@ -2463,7 +2541,8 @@
       const nonDeconReq = c.requiredActions.filter(a => a !== 'decon');
       const ptsPerAct = Math.round(45 / Math.max(1, nonDeconReq.length));
       const names = {
-        oxygen: 'Oksigen 100% / BVM',
+        oxygen: c.id === 'sedative' ? 'O₂ Support (NK/SM/NRM/BVM)' : 'Oksigen 100% / BVM',
+        observe: 'Observasi & Monitoring',
         atropine: `Atropine Titrasi (${state.atropineDoses}/${c.requiredAtropineDoses} dosis)`,
         pralidoxime: 'Pralidoxime (2-PAM) IV',
         benzo: 'Benzodiazepine IV',
@@ -2499,6 +2578,25 @@
         items.push(`<li class="text-rose-400">⚠ <strong>Penalti Keselamatan (-15):</strong> ${m}</li>`);
       });
 
+      if (c.id === 'sedative') {
+        const seizing = state.flumazenilSeizure && !state.seizureControlled;
+        const woke = state.actionsTaken.has('observe');
+        let outcome, color = 'text-amber-300';
+        if (state.dead) {
+          outcome = 'Pasien meninggal akibat kejang yang tidak diterapi.'; color = 'text-rose-400'; score = 0;
+        } else if (seizing) {
+          outcome = 'Kasus ditutup saat pasien masih kejang.'; color = 'text-rose-400'; score = 0;
+        } else if (state.flumazenilSeizure) {
+          score -= 25;
+          outcome = 'Kejang withdrawal akibat Flumazenil (-25 tambahan), terkendali dengan benzodiazepine' + (woke ? ', pasien akhirnya bangun.' : ', pasien tersedasi kembali.');
+        } else if (woke) {
+          outcome = 'Berhasil: manajemen suportif konservatif, pasien bangun spontan.'; color = 'text-emerald-400';
+        } else {
+          outcome = 'Belum tuntas: pasien belum diobservasi sampai sadar.';
+        }
+        items.unshift(`<li class="${color} text-sm font-bold">OUTCOME: ${outcome}</li>`);
+      }
+
       score = Math.min(100, Math.max(0, score));
 
       el.debriefTitle.textContent = c.title;
@@ -2507,6 +2605,7 @@
       el.debriefUserDx.textContent = userDxText;
       el.debriefTrueDx.textContent = c.trueDiagnosisLabel;
       el.debriefChecklist.innerHTML = items.join('');
+      el.debriefExplanation.style.whiteSpace = 'pre-line';
       el.debriefExplanation.textContent = c.explanation;
 
       el.debriefModal.classList.remove('hidden');
