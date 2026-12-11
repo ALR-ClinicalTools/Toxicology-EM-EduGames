@@ -134,12 +134,13 @@
         <!-- Case Selector -->
         <div class="flex items-center gap-2 flex-wrap">
           <select id="case-selector" aria-label="Pilih Kasus Bencana" class="bg-[#0b0f17] border border-[#2d3b55] text-slate-100 text-xs sm:text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-sky-400 transition cursor-pointer font-semibold">
-            <option value="0">Kasus 1: Cholinergic Crisis (Organofosfat)</option>
-            <option value="1">Kasus 2: Anticholinergic Toxidrome (Overdosis CTM)</option>
-            <option value="2">Kasus 3: Sympathomimetic Surge (Stimulan)</option>
-            <option value="3">Kasus 4: Opioid Overdose (Plester Fentanyl)</option>
-            <option value="4">Kasus 5: Cyanide Toxicity (Kebakaran Plastik)</option>
-            <option value="5">Kasus 6: Methemoglobinemia (Anilin/Nitrit)</option>
+            <option value="0">Kasus Bencana #1 (Mystery Triage)</option>
+            <option value="1">Kasus Bencana #2 (Mystery Triage)</option>
+            <option value="2">Kasus Bencana #3 (Mystery Triage)</option>
+            <option value="3">Kasus Bencana #4 (Mystery Triage)</option>
+            <option value="4">Kasus Bencana #5 (Mystery Triage)</option>
+            <option value="5">Kasus Bencana #6 (Mystery Triage)</option>
+            <option value="6">Kasus Bencana #7 (Mystery Triage)</option>
           </select>
           <button id="btn-random-case" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-sky-400 border border-slate-600 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -429,12 +430,13 @@
         </label>
         <select id="diagnosis-select" class="w-full bg-[#0b0f17] border border-[#2d3b55] text-slate-100 text-xs sm:text-sm rounded-lg px-3 py-2.5 focus:outline-none focus:border-amber-400 transition font-semibold">
           <option value="">-- Pilih Toxidrome / Keracunan Spesifik --</option>
-          <option value="cholinergic">Cholinergic Crisis (SLUDGE / DUMBBELLS)</option>
-          <option value="anticholinergic">Anticholinergic Toxidrome (Hot, Dry, Red, Mad)</option>
-          <option value="sympathomimetic">Sympathomimetic Surge (Adrenergic Toxicity)</option>
-          <option value="opioid">Opioid Overdose (Miosis, Bradypnea, Coma)</option>
-          <option value="cyanide">Cyanide Toxicity (Histotoxic Cellular Hypoxia)</option>
-          <option value="methemoglobinemia">Methemoglobinemia (Saturation Gap ~85%)</option>
+          <option value="cholinergic">Cholinergic Crisis</option>
+          <option value="anticholinergic">Anticholinergic Toxidrome</option>
+          <option value="sympathomimetic">Sympathomimetic Surge</option>
+          <option value="opioid">Opioid Overdose</option>
+          <option value="sedative">Sedative-Hypnotic Toxidrome</option>
+          <option value="cyanide">Cyanide Toxicity</option>
+          <option value="methemoglobinemia">Methemoglobinemia</option>
         </select>
       </div>
 
@@ -486,6 +488,11 @@
             <span class="font-semibold text-slate-200 leading-tight">Naloxone IV</span>
           </button>
 
+          <button data-action="flumazenil" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-amber-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-amber-400/60 text-left transition flex items-center gap-2">
+            <span class="w-6 h-6 rounded bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">💉</span>
+            <span class="font-semibold text-slate-200 leading-tight">Flumazenil IV</span>
+          </button>
+
           <button data-action="cyanokit" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-rose-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-rose-400/60 text-left transition flex items-center gap-2">
             <span class="w-6 h-6 rounded bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">🩸</span>
             <span class="font-semibold text-slate-200 leading-tight">Hydroxocobalamin</span>
@@ -496,7 +503,7 @@
             <span class="font-semibold text-slate-200 leading-tight">Methylene Blue</span>
           </button>
 
-          <button data-action="beta_blocker" class="action-btn col-span-2 p-2 rounded-lg bg-[#0b0f17] hover:bg-rose-950/40 active:scale-[0.98] border border-[#2d3b55] hover:border-rose-500/50 text-left transition flex items-center justify-between">
+          <button data-action="beta_blocker" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-rose-950/40 active:scale-[0.98] border border-[#2d3b55] hover:border-rose-500/50 text-left transition flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="w-6 h-6 rounded bg-slate-800 text-rose-400 flex items-center justify-center shrink-0 font-mono font-bold text-xs">β</span>
               <span class="font-semibold text-slate-300 leading-tight">Propranolol IV (Unopposed Beta-Blocker)</span>
@@ -918,6 +925,62 @@
         requiredAtropineDoses: 0,
         contraindicatedActions: [],
         explanation: 'Anilin dan nitrit mengoksidasi besi hemoglobin dari Fe²⁺ menjadi Fe³⁺ (Methemoglobin) yang gagal mengikat oksigen. Pulse oximetry secara khas tertahan di ~85% ("saturation gap") dan darah berwarna cokelat gelap. Lakukan dekontaminasi kulit, berikan O₂ 100%, dan berikan Methylene Blue IV untuk mereduksi Fe³⁺ kembali menjadi Fe²⁺.'
+      },
+      {
+        id: 'sedative',
+        title: 'Kasus 7: Sedative-Hypnotic Toxidrome (Benzodiazepine)',
+        mysteryTitle: 'Pasien #G7 • IGD, Sulit Dibangunkan',
+        demographics: 'Pria Dewasa, 19 Thn • Diantar Keluarga',
+        scenario: 'Setelah bertengkar di rumah, pasien menelan obat tidur golongan benzodiazepine milik orang tuanya dengan maksud menyakiti diri. Sempat bicara pelo dan sempoyongan, lalu tertidur dan sulit dibangunkan. Di kotak obat yang sama ada obat lain yang belum diketahui.',
+        mysteryScenario: 'Laporan EMS: ditemukan di kamarnya setelah bertengkar dengan keluarga. Sempat bicara pelo dan sempoyongan, kini sulit dibangunkan. Ibunya mengatakan obat tidur milik orang tua berkurang; di kotak obat yang sama ada obat lain yang belum diketahui.',
+        trueDiagnosis: 'sedative',
+        trueDiagnosisLabel: 'Sedative-Hypnotic Toxidrome (Overdosis Benzodiazepine)',
+        requiresDecon: false,
+        deconNote: 'Ingesti oral; tidak perlu dekontaminasi eksternal.',
+        initialVitals: { hr: 76, sbp: 108, dbp: 68, rr: 12, spo2: 93, temp: 36.4 },
+        visual: {
+          skinType: 'normal',
+          pupilState: 'normal',
+          pupilReactive: true,
+          pupilSizeLabel: '3.5 mm (Reaktif)',
+          diaphoresis: false,
+          salivation: false,
+          lacrimation: false,
+          hyperthermia: false,
+          eyesClosed: true,
+          motorAnim: 'none',
+          lungCrackles: false,
+          bowelWaves: false,
+          legendSkin: 'Normal',
+          legendMoisture: 'Normal',
+          legendMotor: 'Somnolen / Hipotonik'
+        },
+        exams: {
+          eyes: 'Pupil 3.5 mm isokor, reaktif. Nistagmus ringan saat mata dibuka.',
+          mouth: 'Ngorok ringan, hilang dengan chin lift. Bicara pelo bila dirangsang. Tidak tercium alkohol.',
+          lungs: 'Vesikuler bersih, RR 12 x/menit, agak dangkal.',
+          abdomen: 'Bising usus normal cenderung lemah, tanpa nyeri tekan atau retensi.',
+          axilla: 'Hangat, kelembapan normal.',
+          limbs: 'GCS 10 (E2V3M5), hipotonia dan hiporefleks. Tanpa lateralisasi, klonus, atau bekas suntikan.'
+        },
+        labs: {
+          abg_lactate: 'pH 7.34, pCO₂ 47 mmHg, Laktat 1.2 mmol/L. GDS 98 mg/dL. Parasetamol, salisilat, dan etanol tidak terdeteksi.',
+          co_ox: 'COHb: 0.7%, MetHb: 0.5% (Normal).',
+          blood_vial: 'Warna darah normal.',
+          ecg_12: 'Sinus 76 bpm, QRS 90 ms, QTc 420 ms.'
+        },
+        hotspots: {
+          eyes: 'Mata terpejam, pupil 3.5 mm reaktif.',
+          mouth: 'Ngorok ringan, bicara pelo.',
+          lungs: 'RR 12, paru bersih.',
+          abdomen: 'Bising usus normal-lemah.',
+          axilla: 'Hangat dan tidak kering.',
+          limbs: 'Hipotonik, hiporefleks.'
+        },
+        requiredActions: ['oxygen'],
+        requiredAtropineDoses: 0,
+        contraindicatedActions: ['flumazenil', 'benzo'],
+        explanation: 'Overdosis benzodiazepine tunggal per oral khasnya depresi SSP dengan tanda vital relatif normal. Depresi napas berat atau hipotensi harus memicu pencarian ko-ingestan (alkohol, opioid, barbiturat). Terapi utama suportif: airway dan posisi, O₂, monitor SpO₂ serta kapnografi, observasi serial. Flumazenil TIDAK rutin pada overdosis disengaja: dapat memicu kejang pada pengguna benzodiazepine kronik, riwayat kejang, atau ko-ingestan prokonvulsan seperti TCA, dan durasinya singkat sehingga dapat terjadi resedasi. Tempatnya terutama pada oversedasi iatrogenik pasien yang naif benzodiazepine. Periksa selalu kadar parasetamol, lalu asesmen psikiatri, pengawasan keamanan pasien, dan pengamanan obat di rumah sebelum pulang.'
       }
     ];
 
@@ -925,7 +988,7 @@
     // 2. SIMULATION STATE & UI REFERENCES
     // =========================================================================
     let currentCaseIdx = 0;
-    let isMysteryMode = false;
+    let isMysteryMode = true;
     let state = {};
     let simTimer = null;
 
@@ -1142,6 +1205,7 @@
         state.actionsTaken.has('benzo') ||
         state.actionsTaken.has('physostigmine') ||
         state.actionsTaken.has('naloxone') ||
+        state.actionsTaken.has('flumazenil') ||
         state.actionsTaken.has('cyanokit') ||
         state.actionsTaken.has('methylene_blue')
       );
@@ -1971,7 +2035,12 @@
         case 'oxygen':
           state.oxygenApplied = true;
           btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
-          if (c.id === 'methemoglobinemia') {
+          if (c.id === 'sedative') {
+            vt.spo2 = 98;
+            vt.rr = 14;
+            state.stability += 15;
+            addLog('Airway diposisikan, O₂ diberikan: SpO₂ membaik. Lanjutkan monitor kapnografi dan observasi.', 'success');
+          } else if (c.id === 'methemoglobinemia') {
             addLog('Oksigen 100% NRM terpasang, namun SpO₂ tetap tertahan di ~85% (Saturation Gap)! Berikan Methylene Blue.', 'warn');
           } else if (c.id === 'cyanide') {
             state.stability += 8;
@@ -2046,6 +2115,24 @@
           break;
 
         case 'benzo':
+          if (c.id === 'sedative') {
+            if (state.flumazenilSeizure) {
+              vt.hr = 96;
+              vt.spo2 = 94;
+              state.visual.eyesClosed = true;
+              state.visual.motorAnim = 'none';
+              state.visual.legendMotor = 'Kejang Berhenti, Somnolen';
+              addLog('Benzodiazepine IV: kejang berhenti (reseptor masih terantagonis, bisa perlu dosis ulang atau barbiturat).', 'warn');
+            } else {
+              state.mistakes.push('Memberikan Benzodiazepine pada overdosis sedative-hypnotic.');
+              state.stability -= 15;
+              vt.rr = 8;
+              vt.spo2 = 86;
+              btnEl.classList.add('border-rose-500', 'bg-rose-950/40');
+              addLog('BAHAYA! Benzodiazepine tambahan memperberat depresi SSP dan napas!', 'danger');
+            }
+            break;
+          }
           if (c.id === 'anticholinergic' || c.id === 'sympathomimetic') {
             vt.hr = Math.max(92, vt.hr - 32);
             vt.sbp = Math.max(126, vt.sbp - 36);
@@ -2111,6 +2198,26 @@
             vt.temp = Math.max(34.5, vt.temp - 0.8);
             state.stability -= 5;
             addLog('Pasien tidak hipertermia; pendinginan berlebih berisiko hipotermia.', 'warn');
+          }
+          break;
+
+        case 'flumazenil':
+          if (c.id === 'sedative') {
+            if (!state.flumazenilSeizure) {
+              state.flumazenilSeizure = true;
+              state.mistakes.push('Memberikan Flumazenil pada overdosis disengaja dengan ko-ingestan belum jelas (kejang).');
+              state.stability -= 20;
+              vt.hr = 128;
+              vt.spo2 = 86;
+              state.visual.eyesClosed = false;
+              state.visual.motorAnim = 'agitation';
+              state.visual.legendMotor = 'Kejang';
+            }
+            btnEl.classList.add('border-rose-500', 'bg-rose-950/40');
+            addLog('BAHAYA! Pasien terbangun sesaat lalu KEJANG setelah Flumazenil. Amankan airway dan atasi kejang!', 'danger');
+          } else {
+            state.stability -= 3;
+            addLog('Flumazenil tidak memberikan efek klinis pada kasus ini.', 'warn');
           }
           break;
 
@@ -2423,9 +2530,9 @@
     el.caseSelector.addEventListener('change', (e) => loadCase(Number(e.target.value)));
 
     el.btnRandomCase.addEventListener('click', () => {
-      let next = Math.floor(Math.random() * DISASTER_CASES.length);
-      if (next === currentCaseIdx) next = (next + 1) % DISASTER_CASES.length;
-      loadCase(next);
+      // Kasus #6 (indeks 5) tidak ikut diacak
+      const pool = DISASTER_CASES.map((_, i) => i).filter(i => i !== 5 && i !== currentCaseIdx);
+      loadCase(pool[Math.floor(Math.random() * pool.length)]);
     });
 
     el.btnRetryCase.addEventListener('click', () => loadCase(currentCaseIdx));
