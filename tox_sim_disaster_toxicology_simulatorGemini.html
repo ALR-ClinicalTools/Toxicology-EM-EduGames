@@ -135,9 +135,9 @@
         <div class="flex items-center gap-2 flex-wrap">
           <select id="case-selector" aria-label="Pilih Kasus Bencana" class="bg-[#0b0f17] border border-[#2d3b55] text-slate-100 text-xs sm:text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-sky-400 transition cursor-pointer font-semibold">
             <option value="0">Kasus 1: Cholinergic Crisis (Organofosfat)</option>
-            <option value="1">Kasus 2: Anticholinergic Toxidrome (Belladonna)</option>
+            <option value="1">Kasus 2: Anticholinergic Toxidrome (Overdosis CTM)</option>
             <option value="2">Kasus 3: Sympathomimetic Surge (Stimulan)</option>
-            <option value="3">Kasus 4: Opioid Overdose (Aerosol Fentanyl)</option>
+            <option value="3">Kasus 4: Opioid Overdose (Plester Fentanyl)</option>
             <option value="4">Kasus 5: Cyanide Toxicity (Kebakaran Plastik)</option>
             <option value="5">Kasus 6: Methemoglobinemia (Anilin/Nitrit)</option>
           </select>
@@ -448,7 +448,7 @@
         <div class="grid grid-cols-2 gap-1.5 text-xs">
           <button data-action="decon" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-sky-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-sky-400/60 text-left transition flex items-center gap-2">
             <span class="w-6 h-6 rounded bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">🚿</span>
-            <span class="font-semibold text-slate-200 leading-tight">Hazmat Decon</span>
+            <span class="font-semibold text-slate-200 leading-tight">Decon / Lepas Patch</span>
           </button>
 
           <button data-action="oxygen" class="action-btn p-2 rounded-lg bg-[#0b0f17] hover:bg-cyan-950/60 active:scale-[0.98] border border-[#2d3b55] hover:border-cyan-400/60 text-left transition flex items-center gap-2">
@@ -640,21 +640,21 @@
       },
       {
         id: 'anticholinergic',
-        title: 'Kasus 2: Anticholinergic Toxidrome (Alkaloid Belladonna)',
-        mysteryTitle: 'Pasien Bencana #B2 • Pos Pelayanan Keracunan Massal',
-        demographics: 'Pria Dewasa, 27 Thn • Korban Keracunan Massal',
-        scenario: 'Puluhan warga dilarikan setelah mengonsumsi air rebusan tanaman liar mengandung alkaloid Belladonna/Atropine. Pasien tampak sangat gelisah, meracau, memetik-metik udara, dan kulitnya merah menyala.',
-        mysteryScenario: 'Korban dilarikan dari kejadian keracunan massal pasca-konsumsi minuman herbal/sumur. Pasien tampak delirium berat, gelisah, meracau, dan kulit kemerahan.',
+        title: 'Kasus 2: Anticholinergic Toxidrome (Overdosis CTM)',
+        mysteryTitle: 'Pasien #B2 • IGD, Pasca-KLL Tunggal',
+        demographics: 'Pria Dewasa, 27 Thn • Pengendara Motor',
+        scenario: 'Sudah 3 hari batuk-pilek, pasien minum CTM berkali-kali jauh melebihi aturan pakai agar cepat sembuh, lalu tetap naik motor. Motornya oleng menabrak pembatas jalan (kecepatan rendah, helm terpasang). Saat ditolong warga ia mengamuk, meracau, memetik-metik udara, wajahnya merah dan badannya panas.',
+        mysteryScenario: 'Pengendara motor oleng lalu menabrak pembatas jalan (kecepatan rendah, helm terpasang). Saat ditolong warga ia mengamuk, meracau, memetik-metik udara, wajahnya merah dan badannya panas. Kata temannya ia sedang batuk-pilek; di tasnya ada beberapa strip obat kosong tanpa label.',
         trueDiagnosis: 'anticholinergic',
-        trueDiagnosisLabel: 'Anticholinergic Toxidrome (Keracunan Alkaloid Belladonna)',
+        trueDiagnosisLabel: 'Anticholinergic Toxidrome (Overdosis CTM / Klorfeniramin)',
         requiresDecon: false,
-        deconNote: 'Ingesti enteral; tidak ada kontaminasi kulit berbahaya bagi staf.',
-        initialVitals: { hr: 138, sbp: 146, dbp: 92, rr: 20, spo2: 98, temp: 39.6 },
+        deconNote: 'Ingesti oral; tidak perlu dekontaminasi eksternal.',
+        initialVitals: { hr: 132, sbp: 144, dbp: 90, rr: 22, spo2: 97, temp: 38.9 },
         visual: {
           skinType: 'flushed',
           pupilState: 'dilated',
           pupilReactive: false,
-          pupilSizeLabel: '8.0 mm (Midriasis Fixed)',
+          pupilSizeLabel: '7.0 mm (Midriasis)',
           diaphoresis: false,
           salivation: false,
           lacrimation: false,
@@ -668,31 +668,31 @@
           legendMotor: 'Delirium & Carphologia'
         },
         exams: {
-          eyes: 'Pupil midriasis lebar (8.0 mm) tidak mengecil saat disorot penlight ("blind as a bat").',
-          mouth: 'Mukosa bibir dan lidah sangat kering ("dry as a bone"), tidak ada air liur.',
-          lungs: 'Suara napas vesikuler bersih di kedua lapang paru, tidak ada ronki.',
-          abdomen: 'Bising usus menghilang (ileus paralitik) disertai distensi suprapubik (retensi urin).',
-          axilla: 'Kulit merah padam (flushed) dan teraba panas (39.6°C), aksila BENAR-BENAR KERING.',
-          limbs: 'Delirium agitasi ("mad as a hatter") dan gerakan memetik benda tak kasat mata (carphologia).'
+          eyes: 'Pupil midriasis 7.0 mm isokor, refleks cahaya nyaris tidak ada. Wajah flushing. Tidak ada jejas kepala atau tanda fraktur basis kranii.',
+          mouth: 'Airway paten. Mukosa bibir dan lidah sangat kering, bicara pelo dan meracau.',
+          lungs: 'Vesikuler simetris tanpa ronki/wheezing, tidak ada jejas toraks. Takikardia reguler.',
+          abdomen: 'Bising usus hampir tidak terdengar, vesica urinaria penuh (retensi urin). Tanpa jejas, eFAST negatif.',
+          axilla: 'Kulit merah dan panas (38.9°C), aksila KERING.',
+          limbs: 'Agitasi dan carphologia. Tanpa lateralisasi, klonus, atau rigiditas. Ekskoriasi ringan di lutut dan siku.'
         },
         labs: {
-          abg_lactate: 'pH 7.42, Laktat: 1.8 mmol/L (dalam batas normal).',
+          abg_lactate: 'pH 7.39, pCO₂ 36 mmHg, Laktat 2.1 mmol/L. GDS 112 mg/dL. Parasetamol serum tidak terdeteksi.',
           co_ox: 'COHb: 0.8%, MetHb: 0.6% (Normal).',
-          blood_vial: 'Warna darah merah terang normal; perfusi oksigen baik.',
-          ecg_12: 'Sinus Takikardia 138 bpm, kompleks QRS sempit normal (90 ms) — aman untuk Physostigmine.'
+          blood_vial: 'Warna darah normal.',
+          ecg_12: 'Sinus Takikardia 132 bpm, QRS 90 ms, QTc 460 ms (borderline), tanpa gelombang R terminal di aVR (tidak mengarah ke TCA).'
         },
         hotspots: {
-          eyes: 'Pupil midriasis 8.0 mm fixed dan wajah memerah.',
-          mouth: 'Bibir dan rongga mulut sangat kering tanpa sekresi.',
-          lungs: 'Takikardia 138 bpm, suara paru bersih.',
-          abdomen: 'Bising usus absen/hilang dan retensi urin akut.',
-          axilla: 'Kulit panas & merah padam, namun aksila kering tanpa keringat.',
-          limbs: 'Gerakan agitasi memetik-metik udara (carphologia).'
+          eyes: 'Pupil midriasis 7.0 mm, wajah merah, tanpa jejas kepala.',
+          mouth: 'Mulut sangat kering, meracau.',
+          lungs: 'Takikardia 132 bpm, suara paru bersih.',
+          abdomen: 'Bising usus minimal, retensi urin, eFAST negatif.',
+          axilla: 'Kulit panas dan merah, aksila kering tanpa keringat.',
+          limbs: 'Memetik-metik udara (carphologia), tanpa lateralisasi.'
         },
-        requiredActions: ['benzo', 'cooling', 'physostigmine'],
+        requiredActions: ['benzo', 'cooling'],
         requiredAtropineDoses: 0,
         contraindicatedActions: ['atropine', 'beta_blocker'],
-        explanation: 'Antikolinergik memblokade reseptor muskarinik sentral dan perifer ("Hot as a hare, Dry as a bone, Red as a beet, Blind as a bat, Mad as a hatter"). Aksila yang kering membedakannya secara tegas dari Sympathomimetic. Terapi utama meliputi Benzodiazepine IV untuk agitasi, pendinginan aktif untuk hipertermia, dan Physostigmine IV (karena kompleks QRS <100 ms).'
+        explanation: 'CTM (klorfeniramin) adalah antihistamin generasi pertama yang menembus sawar darah-otak serta memblokade reseptor H1 dan muskarinik. Overdosis dapat menimbulkan sedasi atau delirium agitatif, dan kejang pada kasus berat. Aksila kering, bising usus menurun, dan retensi urin membedakannya dari simpatomimetik. Pada pasien pasca-KLL, singkirkan dahulu cedera kepala (CT bila terindikasi), hipoksia, dan hipoglikemia. Tata laksana: ABC, monitor EKG, benzodiazepine IV titrasi, pendinginan aktif, kateter urin, dan pantau CK. Periksa parasetamol karena banyak obat flu berupa kombinasi. Physostigmine bersifat opsional: dapat dipertimbangkan bila tersedia untuk delirium antikolinergik murni dengan QRS sempit, tanpa kejang dan tanpa dugaan TCA.'
       },
       {
         id: 'sympathomimetic',
@@ -752,15 +752,16 @@
       },
       {
         id: 'opioid',
-        title: 'Kasus 4: Opioid Overdose (Aerosol Fentanyl Analog)',
-        mysteryTitle: 'Pasien Bencana #D4 • Evakuasi Gedung Tertutup',
-        demographics: 'Pria Dewasa, 31 Thn • Korban Paparan Aerosol',
-        scenario: 'Beberapa korban ditemukan tidak sadarkan diri di dalam ruangan tertutup setelah terhirup aerosol opioid sintetis poten (Fentanyl analog). Pasien tampak membiru dengan napas sangat lambat.',
-        mysteryScenario: 'Korban ditemukan kolaps tidak sadarkan diri di gedung berventilasi tertutup. Napas tampak sangat lambat dan dangkal.',
+        title: 'Kasus 4: Opioid Overdose (Plester Fentanyl Transdermal)',
+        mysteryTitle: 'Pasien #D4 • IGD, Penurunan Kesadaran dari Rumah',
+        demographics: 'Pria Dewasa, 58 Thn • Dibawa dari Rumah',
+        scenario: 'Pasien kanker pankreas dengan nyeri kronik, memakai plester fentanyl. Dua hari ini nyeri memberat, keluarga menambah plester tanpa melepas yang lama dan mengompres punggungnya dengan bantal pemanas. Pagi ini sulit dibangunkan, napas ngorok dan sangat jarang.',
+        mysteryScenario: 'Laporan EMS: pasien kanker dijemput dari rumah. Kata keluarga, dua hari ini nyerinya memberat sehingga obat nyeri tempelnya ditambah, dan punggungnya terus dikompres bantal pemanas. Pagi ini sulit dibangunkan, napas ngorok dan sangat jarang.',
         trueDiagnosis: 'opioid',
-        trueDiagnosisLabel: 'Opioid Toxidrome (Depresi Napas Berat Fentanyl)',
+        trueDiagnosisLabel: 'Opioid Toxidrome (Overdosis Fentanyl Transdermal)',
         requiresDecon: false,
-        deconNote: 'Paparan aerosol volatil telah berlalu; fokus pada airway & ventilasi.',
+        patchRemoval: true,
+        deconNote: 'Plester fentanyl yang masih menempel terus melepaskan obat; cari dan lepas semuanya.',
         initialVitals: { hr: 48, sbp: 90, dbp: 58, rr: 5, spo2: 76, temp: 35.8 },
         visual: {
           skinType: 'cyanotic',
@@ -780,31 +781,31 @@
           legendMotor: 'Koma / Flaksid'
         },
         exams: {
-          eyes: 'Kelopak mata tertutup (koma); saat dibuka tampak pupil pinpoint simetris (1.0 mm).',
-          mouth: 'Bibir tampak sianosis kebiruan, tidak ada hipersalivasi.',
-          lungs: 'Bradipnea berat (RR 5 x/menit, ekspansi dada dangkal), paru bersih tanpa ronki.',
-          abdomen: 'Bising usus sangat menurun / hipoaktif.',
-          axilla: 'Kulit dingin (35.8°C), kebiruan (sianotik), kering tanpa diaforesis.',
-          limbs: 'Koma dalam (GCS 5), tonus otot flaksid tanpa pergerakan spontan.'
+          eyes: 'Kelopak mata tertutup (koma); saat dibuka tampak pupil pinpoint simetris (1.0 mm). Tidak ada deviasi konjugat.',
+          mouth: 'Bibir sianosis, mukosa kering, napas ngorok (lidah jatuh ke belakang).',
+          lungs: 'Bradipnea berat (RR 5 x/menit, dangkal), paru bersih. Saat baju dibuka: TIGA plester transdermal menempel (2 di dada atas, 1 di punggung).',
+          abdomen: 'Bising usus hipoaktif. Teraba massa epigastrium, tanpa defans.',
+          axilla: 'Kulit dingin (35.8°C), sianotik, kering. Punggung kemerahan bekas bantal pemanas.',
+          limbs: 'Koma (GCS 5), flaksid, kakeksia. Tanpa lateralisasi.'
         },
         labs: {
-          abg_lactate: 'pH 7.18, pCO₂ 68 mmHg (Asidosis Respiratorik Akut Berat), Laktat: 3.5 mmol/L.',
+          abg_lactate: 'pH 7.18, pCO₂ 68 mmHg (Asidosis Respiratorik Akut Berat), Laktat 3.5 mmol/L. GDS 104 mg/dL, Kalsium terkoreksi 9.6 mg/dL.',
           co_ox: 'COHb: 0.9%, MetHb: 0.5% (Normal).',
-          blood_vial: 'Darah vena gelap akibat hipoksemia berat (SpO₂ 76%), langsung memerah dengan ventilasi.',
+          blood_vial: 'Darah vena gelap akibat hipoksemia berat (SpO₂ 76%), memerah dengan ventilasi.',
           ecg_12: 'Sinus Bradikardia 48 bpm sekunder akibat hipoksia.'
         },
         hotspots: {
-          eyes: 'Koma (mata terpejam) dengan pupil pinpoint 1.0 mm.',
-          mouth: 'Sianosis perioral dan napas sangat jarang (5 x/menit).',
-          lungs: 'Hipoventilasi berat dan bradikardia 48 bpm.',
+          eyes: 'Koma dengan pupil pinpoint 1.0 mm.',
+          mouth: 'Sianosis perioral, napas ngorok 5 x/menit.',
+          lungs: 'Hipoventilasi berat. Tampak plester transdermal di dada dan punggung.',
           abdomen: 'Bising usus hipoaktif.',
           axilla: 'Kulit dingin dan kering.',
-          limbs: 'Ekstremitas sianotik dan flaksid.'
+          limbs: 'Sianotik, flaksid, kakeksia.'
         },
         requiredActions: ['oxygen', 'naloxone'],
         requiredAtropineDoses: 0,
         contraindicatedActions: ['benzo'],
-        explanation: 'Triad klasik Opioid Toxidrome terdiri atas miosis (pinpoint pupils), depresi napas (bradipnea/apnea), dan koma. Kematian disebabkan oleh henti napas hipoksik. Segera lakukan ventilasi BVM dengan Oksigen 100% dan berikan Naloxone IV (antagonis reseptor mu-opioid) hingga laju napas kembali adekuat.'
+        explanation: 'Miosis, depresi napas, dan koma pada pasien dengan plester opioid. Prioritas: buka airway, ventilasi BVM O₂, lalu lepas SEMUA plester dan singkirkan sumber panas (panas mempercepat absorpsi). Naloxone IV dititrasi mulai dosis kecil (0,04–0,1 mg tiap 2–3 menit) dengan target ventilasi adekuat, bukan sadar penuh, agar tidak memicu withdrawal dan krisis nyeri pada pasien yang toleran opioid. Depot di kulit membuat kadar fentanyl baru turun sekitar 50% setelah 20–27 jam, jauh lebih lama dari durasi naloxone: lanjutkan infus (mulai sekitar 60% total dosis bolus efektif per jam) dan observasi di HCU/ICU minimal 24 jam. Diferensial pada pasien kanker: hiperkalsemia, metastasis otak, sepsis, hipoglikemia, ensefalopati hepatik atau uremik.'
       },
       {
         id: 'cyanide',
@@ -1951,6 +1952,11 @@
 
       switch (action) {
         case 'decon':
+          if (c.patchRemoval) {
+            btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
+            addLog('Pakaian dibuka: semua plester obat nyeri dilepas, kulit diseka air, bantal pemanas disingkirkan.', 'success');
+            break;
+          }
           if (state.decontaminated) {
             addLog('Pasien sudah didekontaminasi.', 'info');
             return;
@@ -2068,6 +2074,7 @@
             state.visual.hyperthermia = false;
             state.visual.pupilState = 'normal';
             state.visual.pupilSizeLabel = '4.0 mm (Normal)';
+            state.visual.pupilReactive = true;
             state.visual.motorAnim = 'none';
             state.visual.legendSkin = 'Normal';
             state.visual.legendMoisture = 'Normal';
@@ -2124,7 +2131,7 @@
             if (state.pupilInspected) revealPupilLens();
             state.stability += 26;
             btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
-            addLog('Naloxone IV diberikan: Depresi napas terbalikkan! Pasien bangun dan bernapas spontan (RR 15 x/mnt).', 'success');
+            addLog('Naloxone IV titrasi: napas spontan adekuat (RR 15 x/mnt). Efek naloxone lebih singkat dari depot opioid, pantau resedasi dan siapkan infus.', 'success');
           } else {
             state.stability -= 3;
             addLog('Naloxone IV tidak memberikan efek klinis pada kasus non-opioid.', 'warn');
@@ -2333,6 +2340,13 @@
         } else {
           items.push(`<li class="text-rose-400">✕ <strong>Decon Terlewat (0):</strong> ${c.deconNote}</li>`);
         }
+      } else if (c.patchRemoval) {
+        if (state.actionsTaken.has('decon')) {
+          score += 15;
+          items.push(`<li class="text-emerald-400">✓ <strong>Sumber Paparan Dihentikan (+15):</strong> Semua plester dilepas.</li>`);
+        } else {
+          items.push(`<li class="text-rose-400">✕ <strong>Plester Tidak Dilepas (0):</strong> ${c.deconNote}</li>`);
+        }
       } else {
         score += 15;
         items.push(`<li class="text-slate-300">✓ <strong>Protokol Staf (+15):</strong> Tidak memerlukan dekontaminasi eksternal.</li>`);
@@ -2340,7 +2354,7 @@
 
       // 3. Life-Saving Antidotes & Interventions (45 pts)
       const nonDeconReq = c.requiredActions.filter(a => a !== 'decon');
-      const ptsPerAct = Math.floor(45 / Math.max(1, nonDeconReq.length));
+      const ptsPerAct = Math.round(45 / Math.max(1, nonDeconReq.length));
       const names = {
         oxygen: 'Oksigen 100% / BVM',
         atropine: `Atropine Titrasi (${state.atropineDoses}/${c.requiredAtropineDoses} dosis)`,
