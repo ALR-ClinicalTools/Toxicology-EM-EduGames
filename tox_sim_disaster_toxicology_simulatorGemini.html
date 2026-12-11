@@ -1158,6 +1158,17 @@
       const twitchR = isFasciculating && Math.sin(t * 37) > 0.85 ? 1 : 0;
       const twitchL = isFasciculating && Math.cos(t * 43) > 0.85 ? 1 : 0;
 
+      // Generalized tonic-clonic: sentakan ritmis sinkron ~3.5 Hz
+      const isSeizing = v.motorAnim === 'seizure';
+      const jerk = isSeizing ? Math.pow(Math.max(0, Math.sin(t * Math.PI * 7)), 0.5) : 0;
+      const armSwing = Math.round(jerk * 14);
+      const armLift = Math.round(jerk * 20);
+      const legSwing = Math.round(jerk * 9);
+      const legLift = Math.round(jerk * 11);
+      const headX = isSeizing ? Math.round(Math.sin(t * Math.PI * 7) * 3) : 0;
+      const headY = -Math.round(jerk * 2);
+      const rattle = isSeizing ? Math.round(Math.sin(t * Math.PI * 14)) : 0;
+
       // 1. TRAUMA BAY FLOOR & TACTICAL GRID BACKGROUND
       pxRect(ctx, 0, 0, 180, 290, '#090d16');
       for (let gx = 0; gx < 180; gx += 18) {
@@ -1166,6 +1177,9 @@
       for (let gy = 0; gy < 290; gy += 18) {
         pxRect(ctx, 0, gy, 180, 1, '#0f1624');
       }
+
+      ctx.save();
+      ctx.translate(rattle, 0);
 
       // 2. EMERGENCY TRAUMA GURNEY / STRETCHER
       // Stretcher Outer Drop Shadow
@@ -1221,19 +1235,22 @@
       }
       // IV Tubing curving to patient's right forearm (x: 54, y: 122)
       for (let i = 0; i <= 36; i++) {
-        const tx = 10 + Math.round(i * 1.22);
-        const ty = 86 + Math.round(Math.sin((i / 36) * Math.PI * 0.5) * 36);
+        const tx = 10 + Math.round(i * 1.22 - armSwing * 0.74 * (i / 36));
+        const ty = 86 + Math.round(Math.sin((i / 36) * Math.PI * 0.5) * 36 - armLift * 0.74 * (i / 36));
         pxSet(ctx, tx, ty, '#38bdf8');
       }
       // IV Cannula Hub & Tegaderm dressing on Right Forearm
-      pxRect(ctx, 52, 120, 5, 4, '#e0f2fe');
-      pxRect(ctx, 53, 121, 3, 2, '#0284c7');
+      const ivX = -Math.round(armSwing * 0.74), ivY = -Math.round(armLift * 0.74);
+      pxRect(ctx, 52 + ivX, 120 + ivY, 5, 4, '#e0f2fe');
+      pxRect(ctx, 53 + ivX, 121 + ivY, 3, 2, '#0284c7');
 
       // Pulse Oximeter Sensor & Cable on Patient's Left Index Finger (x: 132, y: 152)
-      pxRect(ctx, 131 + armShakeX, 150 + armShakeY, 4, 4, '#334155');
-      pxSet(ctx, 132 + armShakeX, 151 + armShakeY, '#ef4444'); // Red SpO2 LED
+      const oxX = armShakeX + armSwing, oxY = armShakeY - armLift;
+      pxRect(ctx, 131 + oxX, 150 + oxY, 4, 4, '#334155');
+      pxSet(ctx, 132 + oxX, 151 + oxY, '#ef4444'); // Red SpO2 LED
       for (let i = 0; i < 24; i++) {
-        pxSet(ctx, 135 + Math.round(i * 0.9), 152 + Math.round(i * 0.35), '#64748b');
+        const k = 1 - i / 23;
+        pxSet(ctx, 135 + Math.round(i * 0.9 + oxX * k), 152 + Math.round(i * 0.35 + oxY * k), '#64748b');
       }
 
       // 4. HUMAN PATIENT ANATOMY (7.5-HEAD PROPORTIONED, SUPINE TOP-DOWN)
@@ -1244,12 +1261,12 @@
 
       // --- A. ARMS & HANDS (Proportionate reach to mid-thigh y: 158) ---
       // Patient's Right Arm (Viewer Left, x ~ 52..64, y: 60..158)
-      drawArm(ctx, 'right', ramp, armShakeX, armShakeY, twitchR);
+      drawArm(ctx, 'right', ramp, armShakeX, armShakeY, twitchR, armSwing, armLift);
       // Patient's Left Arm (Viewer Right, x ~ 116..128, y: 60..158)
-      drawArm(ctx, 'left', ramp, -armShakeX, armShakeY, twitchL);
+      drawArm(ctx, 'left', ramp, -armShakeX, armShakeY, twitchL, armSwing, armLift);
 
       // --- B. LOWER LEGS, KNEES, CALVES & FEET (y: 168..257) ---
-      drawLegsAndFeet(ctx, cx, ramp, twitchR, twitchL);
+      drawLegsAndFeet(ctx, cx, ramp, twitchR, twitchL, legSwing, legLift);
 
       // --- C. NECK, CLAVICLES, CHEST & ABDOMEN (y: 47..134) ---
       // Neck (y: 47..56)
@@ -1324,7 +1341,10 @@
       drawPelvisAndSheet(ctx, cx);
 
       // --- E. HEAD & DETAILED FACIAL EXPRESSIONS (y: 16..48, 32px head height) ---
+      ctx.save();
+      ctx.translate(headX, headY);
       drawHeadAndFace(ctx, cx, ramp, v, t);
+      ctx.restore();
 
       // --- F. DYNAMIC PATHOPHYSIOLOGY & INTERVENTION OVERLAYS ---
       // 1. Diaphoresis (Animated Glistening Sweat Beads)
@@ -1383,6 +1403,8 @@
 
       // 6. Non-Rebreather Oxygen Mask Overlay
       if (state.oxygenApplied) {
+        ctx.save();
+        ctx.translate(headX, headY);
         // Transparent cyan pixel mask over nose & mouth (y: 35..47)
         pxRect(ctx, cx - 6, 36, 12, 10, 'rgba(56, 189, 248, 0.35)');
         pxRect(ctx, cx - 5, 35, 10, 1, '#7dd3fc');
@@ -1395,38 +1417,55 @@
         for (let i = 0; i < 22; i++) {
           pxSet(ctx, cx + Math.round(i * 1.2), 47 + Math.round(Math.sin(i * 0.2) * 4), '#38bdf8');
         }
+        ctx.restore();
       }
+
+      // 7. Garis gerak saat kejang
+      if (jerk > 0.6) {
+        [-1, 1].forEach(dir => {
+          const handX = 90 + dir * (38 + armSwing);
+          const footX = 90 + dir * (12 + legSwing);
+          for (let i = 0; i < 3; i++) {
+            pxRect(ctx, handX + dir * (7 + i * 3), 134 - armLift + i * 5, 1, 7, '#fbbf24');
+            pxRect(ctx, footX + dir * (8 + i * 3), 236 - legLift + i * 4, 1, 6, '#fbbf24');
+          }
+        });
+      }
+
+      ctx.restore();
     }
 
-    function drawArm(ctx, side, ramp, sx, sy, twitch) {
+    function drawArm(ctx, side, ramp, sx, sy, twitch, swing = 0, lift = 0) {
       const isRight = side === 'right'; // Viewer left
       const dir = isRight ? -1 : 1;
       const shoulderX = 90 + dir * 25;
+      const bendX = y => dir * swing * (y - 60) / 82;
+      const bendY = y => Math.round(lift * (y - 60) / 82);
 
       // Upper arm (Deltoid to Elbow, y: 60..104)
       for (let y = 60; y <= 104; y++) {
         const progress = (y - 60) / 44;
-        const armCx = Math.round(shoulderX + dir * (progress * 8) + sx);
+        const armCx = Math.round(shoulderX + dir * (progress * 8) + sx + bendX(y));
         const hw = y < 74 ? 5 + twitch : 4;
-        pxSpan(ctx, armCx, y + sy, hw + 1, ramp.outline);
-        pxSpan(ctx, armCx, y + sy, hw, ramp.shadow1);
-        pxSpan(ctx, armCx - dir, y + sy, hw - 1, ramp.base);
-        if (y < 76) pxSet(ctx, armCx + dir * 2, y + sy, ramp.light); // Deltoid highlight
+        pxSpan(ctx, armCx, y + sy - bendY(y), hw + 1, ramp.outline);
+        pxSpan(ctx, armCx, y + sy - bendY(y), hw, ramp.shadow1);
+        pxSpan(ctx, armCx - dir, y + sy - bendY(y), hw - 1, ramp.base);
+        if (y < 76) pxSet(ctx, armCx + dir * 2, y + sy - bendY(y), ramp.light); // Deltoid highlight
       }
 
       // Forearm (Elbow to Wrist, y: 105..142)
       for (let y = 105; y <= 142; y++) {
         const progress = (y - 105) / 37;
-        const armCx = Math.round(shoulderX + dir * (8 + progress * 5) + sx);
+        const armCx = Math.round(shoulderX + dir * (8 + progress * 5) + sx + bendX(y));
         const hw = Math.max(3, Math.round(4 - progress * 1.2));
-        pxSpan(ctx, armCx, y + sy, hw + 1, ramp.outline);
-        pxSpan(ctx, armCx, y + sy, hw, ramp.shadow1);
-        pxSpan(ctx, armCx - dir, y + sy, hw - 1, ramp.base);
+        pxSpan(ctx, armCx, y + sy - bendY(y), hw + 1, ramp.outline);
+        pxSpan(ctx, armCx, y + sy - bendY(y), hw, ramp.shadow1);
+        pxSpan(ctx, armCx - dir, y + sy - bendY(y), hw - 1, ramp.base);
       }
 
       // Hand & Individual Fingers (y: 143..157)
-      const handCx = Math.round(shoulderX + dir * 13 + sx);
-      const hy = 143 + sy;
+      const handCx = Math.round(shoulderX + dir * 13 + sx + bendX(142));
+      const hy = 143 + sy - bendY(142);
       // Palm
       pxRect(ctx, handCx - 3, hy, 7, 7, ramp.outline);
       pxRect(ctx, handCx - 2, hy + 1, 5, 5, ramp.base);
@@ -1443,21 +1482,23 @@
       });
     }
 
-    function drawLegsAndFeet(ctx, cx, ramp, twitchR, twitchL) {
+    function drawLegsAndFeet(ctx, cx, ramp, twitchR, twitchL, swing = 0, lift = 0) {
       [-1, 1].forEach((dir, idx) => {
         const twitch = idx === 0 ? twitchR : twitchL;
-        const legCx = cx + dir * 11;
+        const hipCx = cx + dir * 11;
+        const bendX = y => hipCx + Math.round(dir * swing * (y - 168) / 88);
+        const bendY = y => y - Math.round(lift * (y - 168) / 88);
 
         // Thigh & Knee (y: 168..210)
         for (let y = 168; y <= 210; y++) {
           const progress = (y - 168) / 42;
           const hw = Math.round(8 - progress * 2.5) + (y < 185 ? twitch : 0);
-          pxSpan(ctx, legCx, y, hw + 1, ramp.outline);
-          pxSpan(ctx, legCx, y, hw, ramp.shadow1);
-          pxSpan(ctx, legCx, y, hw - 2, ramp.base);
+          pxSpan(ctx, bendX(y), bendY(y), hw + 1, ramp.outline);
+          pxSpan(ctx, bendX(y), bendY(y), hw, ramp.shadow1);
+          pxSpan(ctx, bendX(y), bendY(y), hw - 2, ramp.base);
           if (y >= 198 && y <= 207) {
             // Patella (Kneecap) highlight
-            pxSpan(ctx, legCx, y, 2, ramp.light);
+            pxSpan(ctx, bendX(y), bendY(y), 2, ramp.light);
           }
         }
 
@@ -1467,21 +1508,22 @@
           // Gastrocnemius muscle bulge around y: 220
           const calfBulge = y < 226 ? Math.sin(((y - 211) / 15) * Math.PI) * 1.5 : 0;
           const hw = Math.max(3, Math.round(5.5 - progress * 2.5 + calfBulge));
-          pxSpan(ctx, legCx, y, hw + 1, ramp.outline);
-          pxSpan(ctx, legCx, y, hw, ramp.shadow1);
-          pxSpan(ctx, legCx, y, hw - 1, ramp.base);
+          pxSpan(ctx, bendX(y), bendY(y), hw + 1, ramp.outline);
+          pxSpan(ctx, bendX(y), bendY(y), hw, ramp.shadow1);
+          pxSpan(ctx, bendX(y), bendY(y), hw - 1, ramp.base);
           // Tibial crest highlight
-          pxSet(ctx, legCx, y, ramp.light);
+          pxSet(ctx, bendX(y), bendY(y), ramp.light);
         }
 
         // Foot & Toes (y: 247..257)
-        const footCx = legCx + dir * 1;
-        pxRect(ctx, footCx - 4, 247, 9, 10, ramp.outline);
-        pxRect(ctx, footCx - 3, 247, 7, 9, ramp.base);
-        pxRect(ctx, footCx - 2, 248, 5, 6, ramp.light);
+        const footCx = bendX(256) + dir * 1;
+        const fy = bendY(256) - 256;
+        pxRect(ctx, footCx - 4, 247 + fy, 9, 10, ramp.outline);
+        pxRect(ctx, footCx - 3, 247 + fy, 7, 9, ramp.base);
+        pxRect(ctx, footCx - 2, 248 + fy, 5, 6, ramp.light);
         // Individual Toes
         for (let tx = -3; tx <= 3; tx += 2) {
-          pxSet(ctx, footCx + tx, 256, ramp.shadow2);
+          pxSet(ctx, footCx + tx, 256 + fy, ramp.shadow2);
         }
       });
     }
@@ -1561,7 +1603,13 @@
       pxSet(ctx, cx + 2, 27, '#0f172a');
 
       // Eyes (y: 29..31)
-      if (v.eyesClosed) {
+      if (v.motorAnim === 'seizure') {
+        // Mata mendelik ke atas
+        pxRect(ctx, cx - 8, 28, 5, 4, '#f8fafc');
+        pxRect(ctx, cx + 3, 28, 5, 4, '#f8fafc');
+        pxRect(ctx, cx - 7, 28, 3, 1, '#020617');
+        pxRect(ctx, cx + 4, 28, 3, 1, '#020617');
+      } else if (v.eyesClosed) {
         // Obtunded / Comatose closed eyelids
         pxRect(ctx, cx - 8, 30, 5, 1, ramp.outline);
         pxRect(ctx, cx + 3, 30, 5, 1, ramp.outline);
@@ -1600,6 +1648,17 @@
       // Mouth & Lips (y: 39..42)
       pxRect(ctx, cx - 4, 39, 8, 3, ramp.lip);
       pxRect(ctx, cx - 3, 40, 6, 1, '#450a0a'); // Open distressed mouth
+
+      if (v.motorAnim === 'seizure') {
+        // Rahang terkatup dan mulut berbusa
+        pxRect(ctx, cx - 5, 39, 10, 4, '#450a0a');
+        pxRect(ctx, cx - 4, 40, 8, 2, '#f1f5f9');
+        for (let tx = -3; tx <= 3; tx += 2) pxRect(ctx, cx + tx, 40, 1, 2, '#64748b');
+        const foam = Math.floor(t * 6) % 2;
+        pxRect(ctx, cx - 7, 41 + foam, 3, 3, '#f8fafc');
+        pxRect(ctx, cx + 4, 42 - foam, 4, 3, '#f8fafc');
+        pxRect(ctx, cx + 5, 45, 2, 2 + foam, '#e0f2fe');
+      }
 
       // Cholinergic Frothy Salivation at Mouth Corners
       if (v.salivation) {
@@ -2137,6 +2196,8 @@
               vt.spo2 = state.oxygenApplied ? 96 : 90;
               state.visual.eyesClosed = true;
               state.visual.motorAnim = 'none';
+              state.visual.skinType = 'normal';
+              state.visual.legendSkin = 'Normal';
               state.visual.legendMotor = 'Tersedasi Kembali';
               btnEl.classList.add('border-emerald-500', 'bg-emerald-950/40');
               addLog('Benzodiazepine IV dosis titrasi (lebih besar): kejang berhenti, pasien tersedasi kembali. Jaga airway dan observasi.', 'warn');
@@ -2239,7 +2300,9 @@
             vt.dbp = 96;
             vt.spo2 = 85;
             state.visual.eyesClosed = false;
-            state.visual.motorAnim = 'agitation';
+            state.visual.motorAnim = 'seizure';
+            state.visual.skinType = 'cyanotic';
+            state.visual.legendSkin = 'Sianosis';
             state.visual.legendMotor = 'KEJANG (Withdrawal)';
             addLog('BAHAYA! Pasien terbangun sesaat lalu KEJANG: withdrawal benzodiazepine akibat Flumazenil. Hentikan kejang SEGERA!', 'danger');
           } else {
